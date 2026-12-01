@@ -354,3 +354,66 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
 }
 
 .tag-composition-category.unknown{--tone:#526174;--tone-bg:#e2e8f0;--tone-hover:#f1f5f9}
+
+
+/* v4.7 — reusable technical sheet, Responsibility pilot. */
+.technical-sheet{display:flex;flex-direction:column;gap:19px;min-width:0;color:#243b53}
+.technical-sheet h2,.technical-sheet h3,.technical-sheet h4,.technical-sheet p{margin:0}
+.sheet-identity{display:flex;align-items:flex-start;gap:13px;padding:0 0 3px}
+.sheet-resource-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid #cad7e3;border-radius:5px;background:#edf3f9;color:#486985}
+.sheet-resource-icon.s3-icon{background:#eaf3e7;border-color:#c6dcc1;color:#43833a}
+.sheet-identity>div{min-width:0;flex:1}
+.sheet-overline{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#65798c;margin-bottom:4px}
+.sheet-identity h2{font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+.sheet-identity p{font-size:13px;color:#526980;margin-top:4px}
+.sheet-identity small{display:flex;align-items:center;gap:5px;font-size:12px;margin-top:5px;color:#64788e}
+.sheet-general{background:#f4f7fa;border:1px solid #d0dae5;border-radius:4px;padding:14px 15px;display:flex;flex-direction:column;gap:13px}
+.technical-sheet h3{font-size:14px;font-weight:700;line-height:1.35}
+.sheet-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}
+.sheet-field{min-width:0;display:flex;flex-direction:column;gap:4px}
+.sheet-field>span{color:#61768c;font-size:11px}
+.sheet-field>b,.sheet-field>.link{font-weight:600;color:#243b53;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.sheet-field>.link{color:#0964b8}
+.sheet-wide-field{grid-column:1/-1}
+.sheet-arn{border-top:1px solid #d5dee8;padding-top:9px}
+.sheet-context,.sheet-section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sheet-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet-section-heading small{font-size:10px;color:#65798c}
+.sheet-result{border:1px solid color-mix(in srgb,var(--sheet-accent),white 62%);border-radius:4px;overflow:hidden}
+.sheet-result-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:color-mix(in srgb,var(--sheet-accent),white 91%);border-bottom:1px solid color-mix(in srgb,var(--sheet-accent),white 75%)}
+.sheet-result-header>div{display:flex;align-items:center;gap:8px;color:var(--sheet-accent);font-size:13px}
+.sheet-result-header .status{flex:none;font-size:11px}
+.sheet-result-content{display:flex;flex-direction:column;gap:14px;padding:15px}
+.sheet-result-lead{display:flex;align-items:center;gap:13px}
+.sheet-result-number{display:grid;place-items:center;min-width:58px;height:58px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--sheet-accent),white 86%);color:var(--sheet-accent);font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+.sheet-result-lead h3{font-size:14px}
+.sheet-result-lead p,.sheet-result-content p{font-size:12px;color:#536b83;margin-top:4px}
+.sheet-inline-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:11px;border-top:1px solid #e1e7ee}
+.sheet-tag-list{display:flex;flex-direction:column;gap:8px}
+.sheet-tag-list h4,.sheet-evidence h4{font-size:12px;font-weight:650}
+.sheet-tag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sheet-tag-chips span{border:1px solid #d9cce9;border-radius:999px;padding:5px 10px;background:#f4effa;color:#6941a4;font-size:12px;overflow-wrap:anywhere;max-width:100%}
+.sheet-tag-chips.neutral span{background:#f1f4f7;color:#536b83;border-color:#d4dde7}
+.sheet-muted{font-size:11px;color:#64788e;line-height:1.5}
+.sheet-relations,.sheet-recs{display:flex;flex-direction:column;gap:7px}
+.sheet-related-row,.sheet-rec{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:10px 11px;background:white;color:#243b53;border:1px solid #c9d4df;border-radius:4px;text-align:left;min-width:0}
+.sheet-related-row:hover:not(:disabled),.sheet-rec:hover:not(:disabled){background:#f2f6fb;color:#243b53;border-color:#8da8c7}
+.sheet-related-icon,.sheet-rec-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:4px;flex:none;background:#eef3f8;color:#486985}
+.sheet-rec-icon{background:#fff5df;color:#9a7126}
+.sheet-related-copy,.sheet-rec>span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.sheet-related-copy b,.sheet-rec b{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.sheet-related-copy b{color:#0964b8}
+.sheet-related-copy small,.sheet-rec small{font-size:11px;line-height:1.45}
+.sheet-certainty{font-size:10px;color:#64788e;flex:none}
+.sheet-empty{border:1px solid #d4dee8;border-radius:4px;background:#f7f9fb;color:#64788e;padding:12px;font-size:12px;line-height:1.5}
+.sheet-evidence{border-top:1px solid #d5dee8;padding-top:12px}
+.sheet-evidence>summary{display:flex;align-items:center;gap:8px;cursor:pointer;color:#536b83;font-size:13px;list-style:none}
+.sheet-evidence>summary b{flex:1;color:#344d67}
+.sheet-evidence>summary::-webkit-details-marker{display:none}
+.sheet-evidence[open]>summary>svg:last-child{transform:rotate(180deg)}
+.sheet-evidence-body{display:flex;flex-direction:column;gap:10px;padding-top:14px}
+.sheet-evidence-body p{font-size:12px;color:#64788e;overflow-wrap:anywhere}
+.sheet-raw{border:1px solid #d3dde8;border-radius:4px;padding:9px 11px;background:#f7f9fb}
+.sheet-raw summary{font-size:12px;color:#0964b8;cursor:pointer}
+.sheet-raw pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:white;padding:10px;border:1px solid #e0e7ef}
+@media(max-width:450px){.drawer-body:has(.technical-sheet){padding:16px}.sheet-identity h2{font-size:21px}.sheet-field-grid{gap:10px}.sheet-certainty{font-size:9px}.sheet-result-header{flex-wrap:wrap}}
