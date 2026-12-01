@@ -48,7 +48,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const unavailable=measurement.status==='NOT_MEASURED'||measurement.status==='NOT_APPLICABLE';
  return <section className="responsibility-detail" style={{'--metric-accent':'#7951bd'} as React.CSSProperties}>
   <nav className="detail-breadcrumb" aria-label="Ruta de navegación">
-   <button className="link" onClick={onBack}><Glyph name="arrow" size={14}/> Diagnóstico · Responsabilidad</button>
+   <button className="link" onClick={onBack}><Glyph name="back" size={14}/> Diagnóstico · Responsabilidad</button>
    <span>/</span><b>Etiquetado de recursos</b>
   </nav>
   <header className="responsibility-hero">
@@ -58,10 +58,10 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    </div>
    <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
   </header>
-  <section className="detail-summary-block">
+  {!unavailable&&<section className="detail-summary-block">
    <div className="detail-section-heading"><div><h2>Alcance de la medición</h2><p>Conteos obtenidos de los resultados del diagnóstico.</p></div></div>
    <div className="tag-summary-grid">{view.stats.map((s,i)=><div className="tag-summary-item" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong>{s.note&&<small>{s.note}</small>}</div>)}</div>
-  </section>
+  </section>}
   {!unavailable&&<section className="tag-distribution-section">
    <div className="detail-section-heading"><div><h2>Distribución del etiquetado</h2><p>Clasificación de los recursos considerados en esta medición.</p></div></div>
    {chartAvailable?<><div className="tag-distribution-bar" role="img" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><span key={s.name} title={s.name+': '+fmt(s.value)} style={{width:(s.value/segmentTotal*100)+'%',background:s.color}}/>)}</div><div className="tag-distribution-legend">{segments.map(s=><div className="tag-legend-item" key={s.name}><span className="tag-legend-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong></div>)}</div></>:<div className="metric-rec-empty">No hay datos suficientes para construir una distribución sin estimar valores.</div>}
