@@ -73,9 +73,22 @@ export function unitResult(m:Measurement,u:Unit,report:Report,resourceId:string)
  }
  case 'SEG-04':return {lead:first(f.policy_count,count(f.policies)),label:'Políticas del rol',description:'Permisos registrados para la identidad evaluada.',fields:field(['Declaraciones con comodines',first(f.wildcard_statement_count,getIndicator(u,'wildcard_statement_count'))],['Rol compartido',f.shared_role],['Declaraciones de confianza',count(f.trust_statements)],['Funciones vinculadas',f.linked_functions]),tables:Array.isArray(f.policies)?[{title:'Políticas observadas',columns:['Política','Declaraciones'],rows:array(f.policies).map(p=>row(first(p.name,p.policy_name,p.policy_arn),count(p.statements)))}]:[],note:'Un comodín requiere interpretar acciones, recursos y condiciones; no equivale a incumplimiento.'};
  case 'SEG-07':{
-  const coverage=array(f.event_coverage).filter(x=>x.resource_ref===resourceId);
+  const coverage=array(f.event_coverage).filter(x=>x?.resource_ref===resourceId);
   const hasGrouped=Array.isArray(f.event_coverage);
-  return {label:'Cobertura de eventos',description:'Selectores y trails observados; no acredita la entrega efectiva de todos los eventos.',fields:field(['Trails asociados',count(first(f.trail_refs,f.trails))],...(!hasGrouped?([['Gestión · lectura',observed(u,'management_read')],['Gestión · escritura',observed(u,'management_write')],['Datos · lectura',observed(u,'data_read')],['Datos · escritura',observed(u,'data_write')]] as Entry[]):[])),tables:hasGrouped?[{title:'Cobertura de este recurso',columns:['Categoría','Operación','Configurado'],rows:coverage.map(x=>row(x.event_category,x.operation_class,x.configured))}]:[],note:'No observado no significa que no existan registros fuera del alcance.'};
+  const state=(v:unknown)=>v===true?'Configurado':v===false?'No observado':'Sin verificar';
+  const entries=[['Gestión','Lectura','management_read'],['Gestión','Escritura','management_write'],['Datos','Lectura','data_read'],['Datos','Escritura','data_write']];
+  const normalize=(x:unknown)=>typeof x==='string'?x.toLowerCase().replace(/[^a-z]/g,''):'';
+  const grouped=(cat:string,op:string)=>{
+   const matches=coverage.filter(x=>{const c=normalize(x.event_category),o=normalize(x.operation_class);return (cat==='Gestión'?['management','gestion'].includes(c):['data','datos'].includes(c))&&(op==='Lectura'?['read','readonly','lectura'].includes(o):['write','writeonly','escritura'].includes(o))});
+   if(!matches.length)return null;
+   if(matches.some(x=>x.configured===true))return true;
+   return matches.every(x=>x.configured===false)?false:null;
+  };
+  const direct=f.resource_ref===resourceId||(u.scope_refs.length===1&&u.scope_refs[0]===resourceId);
+  const trailRefs=hasGrouped?coverage.flatMap(x=>array(x.active_trail_refs)).filter(x=>typeof x==='string'):array(first(f.trail_refs,f.trails)).map(x=>typeof x==='string'?x:first(x?.trail_ref,x?.trail_arn,x?.arn)).filter(x=>typeof x==='string');
+  const uniqueTrails=[...new Set(trailRefs as string[])];
+  const trailCount=hasGrouped?coverage.length&&coverage.every(x=>Array.isArray(x.active_trail_refs))?uniqueTrails.length:null:direct?count(first(f.trail_refs,f.trails)):null;
+  return {label:'Cobertura de eventos del recurso',description:'Configuración de auditoría registrada al momento del diagnóstico.',fields:field(['Trails registrados para el recurso',trailCount],...(uniqueTrails.length&& (hasGrouped||direct)?[['Trails identificados',uniqueTrails.map(x=>label(report,x))] as Entry]:[])),tables:[{title:'Eventos de gestión y datos',columns:['Categoría','Operación','Cobertura observada'],rows:entries.map(([cat,op,k])=>row(cat,op,state(hasGrouped?grouped(cat,op):direct?observed(u,k):null)))}],note:'No observado indica que no se identificó la configuración en el alcance consultado. No acredita ausencia de registros ni incumplimiento.'};
  }
  case 'SEG-08':return {label:'Protección frente a malware',description:'Cobertura de los prefijos del origen evaluado.',fields:field(['Cobertura',first(f.prefix_coverage,f.coverage,getIndicator(u,'prefix_coverage'))],['Planes asociados',count(f.plans)],['Planes relevantes',f.relevant_plan_count],['Disponibilidad del servicio',f.service_availability],['Prefijos del origen',f.source_prefixes],['Motivo de cobertura',f.coverage_reason]),tables:Array.isArray(f.plans)?[{title:'Planes registrados',columns:['Estado','Prefijo'],rows:array(f.plans).map(p=>row(first(p.status,p.state),p.prefix))}]:[],note:'La cobertura no acredita ausencia de malware.'};
  case 'CUM-01':{

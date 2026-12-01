@@ -435,3 +435,9 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
 .sheet-data-table td{padding:9px 10px;color:#344d67;border-bottom:1px solid #dde5ed;overflow-wrap:anywhere;max-width:200px}
 .sheet-data-table tr:last-child td{border-bottom:0}
 .sheet-data-table tbody tr:hover{background:#f4f7fb}
+
+/* v4.9 — terminal resource sheets, no nested navigation. */
+.sheet-rec-static{cursor:default;align-items:flex-start}
+.sheet-rec-static:hover{background:white;color:#243b53;border-color:#c9d4df}
+.sheet-rec-static .sheet-rec-reason{color:#536b83;margin-top:3px}
+.sheet-result-header .status{white-space:nowrap}
