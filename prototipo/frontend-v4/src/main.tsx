@@ -6,7 +6,7 @@ import {metricView,type MetricView,type Row} from './metrics.ts';
 import {importE6,exportE6} from './services.ts';
 import {Explorer} from './Explorer.tsx';
 import './styles.css';
-import {MetricPreview,metricPresentation,MetricGlyph} from './MetricPreview.tsx';
+import {MetricPreview,metricPresentation} from './MetricPreview.tsx';
 import {ResponsibilityMetricDetail} from './ResponsibilityMetricDetail.tsx';
 import {Glyph,pillarColors,pillarGlyphs,Sortable,ChoiceSelect,AccessArt,type Choice} from './ui.tsx';
 type Page='Resumen'|'Diagnóstico'|'Explorador'|'Recomendaciones'|'Conexiones'|'Nuevo diagnóstico'|'Historial';
