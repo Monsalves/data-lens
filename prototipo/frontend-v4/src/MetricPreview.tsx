@@ -36,7 +36,9 @@ export function MetricPreview({m,report,title,id,onOpen,recCount=0}:{m?:Measurem
  const considered=v?.stats.find(s=>s.label==='Recursos considerados')?.value;
  const verified=v?.stats.find(s=>s.label==='Verificados')?.value;
  const tagged=segments.find(s=>s.name==='Con etiquetas');
- const tagPercent=tagged&&total>0?Math.round(tagged.value/total*100):null;
+ const distributionComplete=typeof considered==='number'&&total===considered;
+ const percentageBase=distributionComplete?considered:total;
+ const tagPercent=tagged&&percentageBase>0?Math.round(tagged.value/percentageBase*100):null;
  let arcOffset=0;
  const previewArcs=segments.map(s=>{
   const share=total>0?s.value/total*100:0;
@@ -60,7 +62,7 @@ export function MetricPreview({m,report,title,id,onOpen,recCount=0}:{m?:Measurem
      </div>
      <div className="res-preview-categories">
       {segments.map(s=>{
-       const percent=total>0?Math.round(s.value/total*100):0;
+       const percent=percentageBase>0?Math.round(s.value/percentageBase*100):0;
        const tone=s.name==='Con etiquetas'?'blue':s.name==='Sin etiquetas'?'slate':'amber';
        return <div className={'res-preview-category '+tone} key={s.name}>
         <strong>{fmt(s.value)}</strong><span>{s.name}</span><small>{percent}%</small>
