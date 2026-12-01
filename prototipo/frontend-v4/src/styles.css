@@ -290,3 +290,22 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
  .responsibility-preview .tag-composition-body{grid-template-columns:1fr}
  .responsibility-preview .tag-composition-chart{max-width:155px}
 }
+
+
+/* v4.4.2 — Responsibility measurement grid: two equal slots, including narrow viewports.
+   Scope this override to the pillar's two-column grid so summary and other pillars retain their layouts. */
+.pillar-workspace .sort-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.pillar-workspace .sort-grid.cols-2>.sort-item{grid-column:auto;min-width:0;width:100%;max-width:none}
+.pillar-workspace .sort-grid.cols-2 .metric-preview{width:100%;min-width:0}
+@media(max-width:800px){
+ .pillar-workspace .sort-grid.cols-2{gap:8px}
+}
+@container (max-width:200px){
+ .responsibility-preview .preview-heading{gap:6px;flex-wrap:wrap;padding-right:14px}
+ .responsibility-preview .preview-heading h3{font-size:14px;overflow-wrap:anywhere}
+ .responsibility-preview .preview-question{font-size:12px}
+ .responsibility-preview .tag-composition-scope{justify-content:flex-start;font-size:11px}
+ .responsibility-preview .tag-composition-scope .scope-separator{display:none}
+ .responsibility-preview .tag-composition-copy b{font-size:11px}
+ .responsibility-preview .tag-composition-copy small{font-size:10px}
+}
