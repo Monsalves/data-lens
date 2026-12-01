@@ -466,7 +466,7 @@ html:has(.explorer-focus),body:has(.explorer-focus){overflow:hidden}
 .immersive-filter-heading button{font-size:11px;padding:4px 8px;border-radius:999px}
 .explorer-immersive .immersive-filters.collapsed{width:auto}
 .immersive-filter-row{display:flex;align-items:center;gap:8px;min-width:0}
-.immersive-filter-row>.choice{flex:1;min-width:0}
+.immersive-filter-row>.choice-select{flex:1;min-width:0}
 .immersive-filter-row .choice-trigger{min-height:35px;font-size:12px;border-radius:999px}
 .immersive-search{display:flex;align-items:center;gap:7px;border:1px solid #b8c8db;border-radius:999px;padding:0 10px;min-width:0;flex:1 1 185px;color:#64788e;background:white}
 .immersive-search input{border:0;outline:none;min-width:0;width:100%;background:transparent;padding:9px 0;font-size:12px}
