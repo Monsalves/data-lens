@@ -2,6 +2,7 @@ import React from 'react';
 import {type Measurement,type Report,fmt,STATES} from './model.ts';
 import {metricView,type MetricView} from './metrics.ts';
 import {Glyph} from './ui.tsx';
+import {VisibilitySummary} from './VisibilityMetricDetail.tsx';
 
 // Copy describes the measurement, never a finding. Values always come from the existing E6 view adapter.
 export const metricPresentation:Record<string,{icon:string;question:string;labels?:string[];columns?:number[];bar?:boolean}>={
@@ -69,12 +70,13 @@ export function MetricPreview({m,report,title,id,onOpen,recCount=0}:{m?:Measurem
  const segments=v?.segments??[];
  const total=segments.reduce((n,s)=>n+s.value,0);
  const isResponsibility=id==='RES-01-M01';
- return <article className={'metric-preview '+(isResponsibility?'responsibility-preview ':'')+(m?.status==='NOT_MEASURED'?'hatched':'')}>
+ const isVisibility=id.startsWith('VIS-');
+ return <article className={'metric-preview '+(isResponsibility?'responsibility-preview ':isVisibility?'responsibility-preview visibility-preview ':'')+(m?.status==='NOT_MEASURED'?'hatched':'')}>
   <div className="preview-heading"><span className="preview-symbol"><MetricGlyph name={p.icon}/></span><div><h3>{title}</h3><span className="preview-id">{id}</span></div></div>
   <p className="preview-question">{p.question}</p>
   {available&&v?isResponsibility?(
    <TagDistribution view={v}/>
-  ):(
+  ):isVisibility&&m?<VisibilitySummary measurement={m} report={report}/>:(
    <>
     <div className={'preview-values count-'+v.stats.length}>{v.stats.map((s,i)=><div key={s.label}><strong title={s.note}>{s.value===null||s.value===undefined?'—':fmt(s.value)}</strong><span>{p.labels?.[i]??s.label}</span></div>)}</div>
     {p.bar&&segments.length>0&&total>0&&<div className="preview-distribution"><div className="stacked">{segments.map(s=><i key={s.name} style={{width:(s.value/total*100)+'%',background:s.color}}/>)}</div><div className="preview-legend">{segments.map(s=><span key={s.name}><i style={{background:s.color}}/>{s.name}: <b>{fmt(s.value)}</b></span>)}</div></div>}

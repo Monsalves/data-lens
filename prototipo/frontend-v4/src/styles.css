@@ -309,3 +309,33 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
  .responsibility-preview .tag-composition-copy b{font-size:11px}
  .responsibility-preview .tag-composition-copy small{font-size:10px}
 }
+
+
+/* v4.5 — Visibilidad adopts the responsibility measurement standard. */
+.visibility-detail .responsibility-icon{background:#e7f3f8;border-color:#bfdae8;color:#1484b8}
+.visibility-detail .metric-recommendations-section{border-top-color:#1484b8}
+.visibility-detail .ai-marker{background:#eaf5fa;border-color:#c4ddea;color:#1484b8}
+.visibility-preview .preview-question{min-height:32px}
+.visibility-composition.vis-counts .tag-composition-body{grid-template-columns:1fr}
+.visibility-composition.vis-counts .tag-composition-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.visibility-composition.vis-counts .tag-composition-category{align-items:center;min-height:74px;padding:8px 0}
+.visibility-composition.vis-counts .tag-composition-number{min-width:46px;height:46px;font-size:22px}
+.visibility-composition.tag-composition-preview.vis-counts{flex:1;justify-content:center;min-height:146px}
+.visibility-composition.tag-composition-detail.vis-counts .tag-composition-category{min-height:54px}
+.visibility-composition .tag-composition-scope{font-weight:550;text-align:center}
+.visibility-detail .vis-table-tools{flex-wrap:wrap}
+.visibility-detail .vis-table-tools .tag-search{flex:1 1 210px}
+.visibility-detail .vis-table-tools .tag-filter{flex:1 1 150px;max-width:220px}
+.visibility-detail .vis-evidence-table td{max-width:280px;overflow-wrap:anywhere}
+.visibility-detail .vis-evidence-table td.vis-numeric{font-variant-numeric:tabular-nums;font-weight:650;color:#263e56}
+.visibility-detail .vis-unknown{color:#718399}
+.vis-table-note{font-size:11px;color:#62758a}
+@container(max-width:300px){
+ .visibility-preview .visibility-composition.vis-counts .tag-composition-categories{grid-template-columns:1fr;gap:4px}
+ .visibility-preview .visibility-composition.vis-counts .tag-composition-category{min-height:44px;padding:2px 0}
+ .visibility-preview .visibility-composition.vis-counts .tag-composition-number{min-width:35px;height:35px;font-size:16px}
+}
+@media(max-width:700px){
+ .visibility-detail .vis-table-tools .tag-filter{max-width:none;width:100%;flex:auto}
+ .visibility-composition.tag-composition-detail.vis-counts .tag-composition-categories{grid-template-columns:1fr}
+}
