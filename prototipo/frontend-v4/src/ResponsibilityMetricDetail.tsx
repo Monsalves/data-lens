@@ -49,6 +49,8 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const segmentTotal=segments.reduce((sum,s)=>sum+s.value,0);
  const chartAvailable=segments.length>0&&segmentTotal>0;
  const summaryItems=view.stats.slice(0,2);
+ const totalConsidered=summaryItems[0]?.value;
+ const distributionComplete=typeof totalConsidered==='number'&&segmentTotal===totalConsidered;
  const unavailable=measurement.status==='NOT_MEASURED'||measurement.status==='NOT_APPLICABLE';
  return <section className="responsibility-detail" style={{'--metric-accent':'#7951bd'} as React.CSSProperties}>
   <nav className="detail-breadcrumb" aria-label="Ruta de navegación">
@@ -62,14 +64,14 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    </div>
    <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
   </header>
-  {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>
+  {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>}
   {!unavailable&&<section className="tag-scope-summary" aria-label="Alcance de la medición">
    <span className="tag-scope-caption">ALCANCE</span>
    <div className="tag-scope-counters">{summaryItems.map(s=><div className="tag-scope-counter" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong></div>)}</div>
   </section>}
   {!unavailable&&<section className="tag-distribution-section">
    <div className="detail-section-heading"><div><h2>Distribución del etiquetado</h2><p>Recursos clasificados según la evidencia de etiquetas propias.</p></div></div>
-   {chartAvailable?<div className="tag-distribution-cards" role="list" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><div className="tag-distribution-card" role="listitem" key={s.name}><span className="tag-distribution-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong><small>{fmt(Math.round(s.value/segmentTotal*100))} % del total</small></div>)}</div>:<div className="metric-rec-empty">No hay datos suficientes para calcular la distribución.</div>}
+   {chartAvailable?<div className="tag-distribution-cards" role="list" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><div className="tag-distribution-card" role="listitem" key={s.name}><span className="tag-distribution-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong><small>{distributionComplete?fmt(Math.round(s.value/segmentTotal*100))+' % de considerados':'Conteo observado'}</small></div>)}</div>:<div className="metric-rec-empty">No hay datos suficientes para calcular la distribución.</div>}
   </section>}
   {unavailable?<section className="panel detail-unavailable"><h2>Esta medición no dispone de resultados verificables</h2><p>{measurement.reason_codes?.join(' · ')||'No se dispone de evidencia suficiente para esta medición.'}</p>{measurement.limitations?.length>0&&<ul>{measurement.limitations.map((x,i)=><li key={i}>{x}</li>)}</ul>}</section>:<section className="tag-resource-section">
    <div className="detail-section-heading resource-heading"><div><h2>Recursos evaluados</h2><p>{filtered.length} de {view.rows.length} recursos · selecciona uno para consultar su evidencia.</p></div></div>
@@ -100,6 +102,5 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    {!filtered.length&&<div className="metric-rec-empty">No hay recursos que coincidan con los filtros seleccionados.</div>}
    <div className="tag-pagination"><span>{filtered.length?'Mostrando '+(currentPage*pageSize+1)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' de '+filtered.length:'0 resultados'}</span><div><button className="secondary compact" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Anterior</button><span>Página {currentPage+1} de {pages}</span><button className="secondary compact" disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>Siguiente</button></div></div>
   </section>}
-}
  </section>;
 }
