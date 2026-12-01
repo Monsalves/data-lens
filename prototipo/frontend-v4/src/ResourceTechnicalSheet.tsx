@@ -43,7 +43,7 @@ export function ResourceTechnicalSheet({report,resourceId,context:initialContext
  const recs=recommendations.filter(r=>{
   const explicit=r.resource_refs.includes(resourceId);
   const unit=r.resource_refs.length===0&&(context?[context]:contexts).some(x=>r.measurement_refs.includes(x.measurement.measurement_id)&&r.unit_refs.includes(x.unit.unit_id)&&x.unit.scope_refs.length===1&&x.unit.scope_refs[0]===resourceId);
-  return Boolean(explicit||unit)&&(!context||r.measurement_refs.includes(context.measurement.measurement_id)||r.unit_refs.includes(context.unit.unit_id));
+  return Boolean(explicit||unit)&&(!context||r.measurement_refs.includes(context.measurement.measurement_id));
  }).sort((a,b)=>['high','medium','low'].indexOf(a.priority)-['high','medium','low'].indexOf(b.priority));
  const contextTitle=cat?.[2]??context?.measurement.title;
  return <article className="technical-sheet" style={{'--sheet-accent':color} as React.CSSProperties}>

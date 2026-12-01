@@ -17,13 +17,14 @@ const name=(report:Report,v:unknown)=>typeof v==='string'&&v?label(report,v):nul
 const strategy=(v:unknown)=>typeof v==='string'?v:first(object(v).strategy,object(v).type,object(v).parsing_strategy,object(v).chunking_strategy,object(v).origin);
 const model=(v:unknown)=>typeof v==='string'?v.split('/').pop():null;
 const row=(...x:unknown[])=>x;
-const sumEntries=(items:unknown,k:string)=>Array.isArray(items)&&items.every(x=>isNum(x?.[k]))?items.reduce((n,x)=>n+x[k],0):null;
 const getIndicator=(u:Unit,k:string)=>u.indicators?.find(i=>i.key===k)?.value??null;
 const observed=(u:Unit,k:string,alt=k)=>first(u.facts[k],getIndicator(u,alt));
 const reference=(u:Unit)=>u.facts.resource_ref??u.facts.source_ref??u.facts.kb_ref??u.facts.role_ref??u.facts.index_ref??(u.scope_refs.length===1?u.scope_refs[0]:null);
 export function unitDescribesResource(m:Measurement,u:Unit,id:string):boolean{
  if(!id)return false;
  if(m.measurement_id==='CUM-02')return array(u.facts.locations).some(x=>x?.resource_ref===id);
+ if(m.measurement_id==='VIS-04-M01')return u.facts.kb_ref===id||u.facts.source_ref===id;
+ if(m.measurement_id==='SEG-07'&&Array.isArray(u.facts.event_coverage))return u.facts.event_coverage.some((x:any)=>x?.resource_ref===id);
  // A unit mentioning several resources is not automatically evidence about every resource.
  return reference(u)===id;
 }
@@ -82,7 +83,7 @@ export function unitResult(m:Measurement,u:Unit,report:Report,resourceId:string)
   return {label:'Clasificación declarada y sensibilidad',description:'Información declarada y hallazgos de Macie, separados.',fields:field(['Claves de clasificación',f.classification_tags],['Disponibilidad de Macie',macie.availability],['Consulta completa',macie.query_complete],['Hallazgos',macie.finding_count],['Documentos únicos',macie.unique_documents]),tables:Object.keys(occ).length?[{title:'Tipos de datos detectados',columns:['Tipo','Ocurrencias'],rows:Object.entries(occ).map(([k,v])=>row(k,v))}]:[],note:'Cero hallazgos no acredita ausencia de datos sensibles. No se presentan contenidos personales detectados.'};
  }
  case 'CUM-02':{
-  const loc=array(f.locations).filter(x=>x.resource_ref===resourceId);
+  const loc=array(f.locations).filter(x=>x?.resource_ref===resourceId);
   return {label:'Residencia y localización',description:'Localizaciones identificadas específicamente para este recurso.',fields:field(['Localizaciones registradas',loc.length]),tables:[{title:'Ubicaciones observadas',columns:['Rol','Región','País','Certeza'],rows:loc.map(x=>row(x.role,x.region,x.country,x.certainty))}],note:'Una localización configurada no acredita transferencia efectiva ni cumplimiento jurídico.'};
  }
  case 'CUM-06':{
