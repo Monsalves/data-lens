@@ -339,3 +339,18 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
  .visibility-detail .vis-table-tools .tag-filter{max-width:none;width:100%;flex:auto}
  .visibility-composition.tag-composition-detail.vis-counts .tag-composition-categories{grid-template-columns:1fr}
 }
+
+
+/* v4.6 — common measurement standard across all five pillars. */
+.standard-metric-detail:not(.pillar-detail-1) .responsibility-icon{background:color-mix(in srgb,var(--pillar),white 90%);border-color:color-mix(in srgb,var(--pillar),white 72%);color:var(--pillar)}
+.standard-metric-detail:not(.pillar-detail-1) .ai-marker{background:color-mix(in srgb,var(--pillar),white 92%);border-color:color-mix(in srgb,var(--pillar),white 75%);color:var(--pillar)}
+.standard-metric-detail:not(.pillar-detail-1) .metric-recommendations-section{border-top-color:var(--pillar)}
+.extended-composition.vis-counts .tag-composition-number{width:auto;max-width:100%;font-size:18px;white-space:normal;overflow-wrap:anywhere;text-align:center;padding:6px 10px;line-height:1.15}
+.extended-composition.vis-counts .tag-composition-category{min-width:0}
+.standard-metric-detail .tag-table td{vertical-align:middle}
+.standard-metric-detail .tag-table .vis-numeric{font-variant-numeric:tabular-nums}
+@container(max-width:300px){
+ .extended-composition.vis-counts .tag-composition-number{font-size:15px}
+}
+
+.tag-composition-category.unknown{--tone:#526174;--tone-bg:#e2e8f0;--tone-hover:#f1f5f9}
