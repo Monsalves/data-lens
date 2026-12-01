@@ -53,6 +53,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const distributionComplete=typeof totalConsidered==='number'&&segmentTotal===totalConsidered;
  const percentageBase=distributionComplete?totalConsidered as number:segmentTotal;
  const selectedSegment=segments.find(s=>s.name===tagFilter)??segments.find(s=>s.name==='Con etiquetas')??segments[0];
+ const hasSelectedSegment=segments.some(s=>s.name===tagFilter);
  const selectedPercent=selectedSegment&&percentageBase>0?Math.round(selectedSegment.value/percentageBase*100):null;
  let chartOffset=0;
  const chartArcs=segments.map(segment=>{
@@ -83,7 +84,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
     <div className="tag-detail-donut">
      <svg viewBox="0 0 230 230" role="img" aria-label={'Distribución del etiquetado: '+segments.map(segment=>segment.name+' '+fmt(segment.value)).join(', ')}>
       <circle cx="115" cy="115" r="87" pathLength="100" stroke="#edf1f5" strokeWidth="25" fill="none"/>
-      {chartArcs.map(segment=><circle key={segment.name} cx="115" cy="115" r="87" pathLength="100" stroke={segment.color} strokeWidth="25" strokeLinecap="round" fill="none" strokeDasharray={Math.max(0,segment.share-.7)+' 100'} strokeDashoffset={-segment.offset} opacity={tagFilter==='all'||tagFilter===segment.name?1:.2} transform="rotate(-90 115 115)"/>)}
+      {chartArcs.map(segment=><circle key={segment.name} cx="115" cy="115" r="87" pathLength="100" stroke={segment.color} strokeWidth="25" strokeLinecap="round" fill="none" strokeDasharray={Math.max(0,segment.share-.7)+' 100'} strokeDashoffset={-segment.offset} opacity={tagFilter==='all'||!hasSelectedSegment||tagFilter===segment.name?1:.2} transform="rotate(-90 115 115)"/>)}
       <text x="115" y="108" textAnchor="middle" fill="#243b53" fontSize="35" fontWeight="700">{selectedPercent===null?'—':selectedPercent+'%'}</text>
       <text x="115" y="132" textAnchor="middle" fill="#62758a" fontSize="12">{selectedSegment.name}</text>
       <text x="115" y="151" textAnchor="middle" fill="#8290a6" fontSize="10">{fmt(selectedSegment.value)} recursos</text>
