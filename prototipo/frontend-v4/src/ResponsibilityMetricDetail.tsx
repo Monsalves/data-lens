@@ -1,0 +1,95 @@
+import React,{useEffect,useMemo,useState} from 'react';
+import {type Measurement,type Report,type Recommendation,type Unit,type Scan,STATES,TYPES,fmt} from './model.ts';
+import {metricView} from './metrics.ts';
+import {MetricGlyph} from './MetricPreview.tsx';
+import {ChoiceSelect,Glyph,type Choice} from './ui.tsx';
+
+type Props={
+ measurement:Measurement;
+ report:Report;
+ recommendations:Recommendation[];
+ aiStatus:Scan['aiStatus'];
+ onBack:()=>void;
+ onOpenUnit:(m:Measurement,u:Unit,ref?:string)=>void;
+ onOpenRecommendation:(r:Recommendation)=>void;
+};
+
+const categoryIcon:Record<string,string>={'Con etiquetas':'layers','Sin etiquetas':'info','Sin verificar':'info','No aplica':'info'};
+const categoryLabel:Record<string,string>={'Con etiquetas':'Con etiquetas','Sin etiquetas':'Sin etiquetas','Sin verificar':'No verificado','No aplica':'No aplica'};
+
+function RecommendationList({items,aiStatus,onOpen}:{items:Recommendation[];aiStatus:Scan['aiStatus'];onOpen:(r:Recommendation)=>void}){
+ const ordered=[...items].sort((a,b)=>['high','medium','low'].indexOf(a.priority)-['high','medium','low'].indexOf(b.priority));
+ if(!ordered.length)return <div className="metric-rec-empty">{aiStatus==='disabled'?'La generación de recomendaciones mediante IA no se activó en este diagnóstico.':aiStatus==='pending'?'La generación de recomendaciones está pendiente.':aiStatus==='error'?'No fue posible completar la generación de recomendaciones.':'No hay recomendaciones asociadas a esta medición.'}</div>;
+ return <div className="rec-list">{ordered.map(r=><button className="rec-row" key={r.id} onClick={()=>onOpen(r)}><span className="spark"><Glyph name="spark"/></span><span><span className={'priority '+r.priority}>{({high:'Alta',medium:'Media',low:'Baja'})[r.priority]} · {r.origin==='ai'?'IA':'Referencia'}</span><b>{r.action}</b><small>{r.finding}</small></span><Glyph name="arrow" size={16}/></button>)}</div>;
+}
+
+export function ResponsibilityMetricDetail({measurement,report,recommendations,aiStatus,onBack,onOpenUnit,onOpenRecommendation}:Props){
+ const view=metricView(measurement,report);
+ const [query,setQuery]=useState('');
+ const [filter,setFilter]=useState('all');
+ const [page,setPage]=useState(0);
+ const pageSize=8;
+ const resources=useMemo(()=>new Map(report.resources.map(r=>[r.resource_id,r])),[report.resources]);
+ const categories=useMemo(()=>['Con etiquetas','Sin etiquetas','Sin verificar','No aplica'].filter(c=>view.rows.some(r=>r.category===c)),[view.rows]);
+ const filterOptions:Choice[]=[{value:'all',label:'Todos los recursos',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
+ const filtered=view.rows.filter(row=>{
+  const resource=resources.get(row.ref??'');
+  const keys=Array.isArray(row.unit.facts.custom_tag_keys)?row.unit.facts.custom_tag_keys.join(' '):'';
+  const haystack=[row.name,resource?.type??'',resource?.region??'',keys,row.ref??''].join(' ').toLocaleLowerCase('es');
+  return (filter==='all'||row.category===filter)&&haystack.includes(query.toLocaleLowerCase('es'));
+ });
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+ const currentPage=Math.min(page,pages-1);
+ const pageRows=filtered.slice(currentPage*pageSize,currentPage*pageSize+pageSize);
+ useEffect(()=>setPage(0),[query,filter]);
+ const segments=view.segments??[];
+ const segmentTotal=segments.reduce((sum,s)=>sum+s.value,0);
+ const chartAvailable=segments.length>0&&segmentTotal>0;
+ const unavailable=measurement.status==='NOT_MEASURED'||measurement.status==='NOT_APPLICABLE';
+ return <main className="responsibility-detail" style={{'--metric-accent':'#7951bd'} as React.CSSProperties}>
+  <nav className="detail-breadcrumb" aria-label="Ruta de navegación">
+   <button className="link" onClick={onBack}><Glyph name="arrow" size={14}/> Diagnóstico · Responsabilidad</button>
+   <span>/</span><b>Etiquetado de recursos</b>
+  </nav>
+  <header className="responsibility-hero">
+   <div className="responsibility-title">
+    <span className="responsibility-icon"><MetricGlyph name="tag"/></span>
+    <div><span className="eyebrow">{measurement.measurement_id} · RESPONSABILIDAD</span><h1>Etiquetado de recursos</h1><p>Identifica qué recursos tienen etiquetas personalizadas registradas y cuáles no pudieron verificarse.</p></div>
+   </div>
+   <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
+  </header>
+  <section className="detail-summary-block">
+   <div className="detail-section-heading"><div><h2>Alcance de la medición</h2><p>Conteos obtenidos de los resultados del diagnóstico.</p></div></div>
+   <div className="tag-summary-grid">{view.stats.map((s,i)=><div className="tag-summary-item" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong>{s.note&&<small>{s.note}</small>}</div>)}</div>
+  </section>
+  {!unavailable&&<section className="tag-distribution-section">
+   <div className="detail-section-heading"><div><h2>Distribución del etiquetado</h2><p>Clasificación de los recursos considerados en esta medición.</p></div></div>
+   {chartAvailable?<><div className="tag-distribution-bar" role="img" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><span key={s.name} title={s.name+': '+fmt(s.value)} style={{width:(s.value/segmentTotal*100)+'%',background:s.color}}/>)}</div><div className="tag-distribution-legend">{segments.map(s=><div className="tag-legend-item" key={s.name}><span className="tag-legend-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong></div>)}</div></>:<div className="metric-rec-empty">No hay datos suficientes para construir una distribución sin estimar valores.</div>}
+  </section>}
+  {unavailable?<section className="panel detail-unavailable"><h2>Esta medición no dispone de resultados verificables</h2><p>{measurement.reason_codes?.join(' · ')||'No se dispone de evidencia suficiente para esta medición.'}</p>{measurement.limitations?.length>0&&<ul>{measurement.limitations.map((x,i)=><li key={i}>{x}</li>)}</ul>}</section>:<section className="tag-resource-section">
+   <div className="detail-section-heading resource-heading"><div><h2>Recursos evaluados</h2><p>{filtered.length} de {view.rows.length} recursos · selecciona uno para consultar su evidencia.</p></div></div>
+   <div className="tag-table-tools">
+    <label className="search"><Glyph name="search" size={15}/><input aria-label="Buscar recursos" placeholder="Buscar por nombre, tipo o etiqueta…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <div className="tag-filter"><ChoiceSelect label="Filtrar recursos" value={filter} onChange={setFilter} options={filterOptions}/></div>
+   </div>
+   <div className="tag-table-scroll"><table className="tag-table"><thead><tr><th>Recurso</th><th>Tipo</th><th>Etiquetas personalizadas</th><th>Verificación</th><th aria-label="Abrir detalle"/></tr></thead><tbody>{pageRows.map(row=>{
+    const resource=resources.get(row.ref??'');
+    const keys=Array.isArray(row.unit.facts.custom_tag_keys)?row.unit.facts.custom_tag_keys.filter((x:any)=>typeof x==='string'):[];
+    const tagCount=row.unit.facts.custom_tag_count;
+    const category=row.category??'Sin verificar';
+    const isVerified=row.unit.facts.tags_read===true;
+    return <tr key={row.unit.unit_id} onClick={()=>onOpenUnit(measurement,row.unit,row.ref)}>
+     <td><button className="tag-resource-name" onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><span className="tag-resource-icon"><Glyph name={resource?.type==='knowledge_base'?'database':resource?.type?.includes('bucket')?'folder':resource?.type==='vector_index'?'layers':'file'}/></span><span><b>{row.name}</b><small>{resource?.region??'Región no informada'}</small></span></button></td>
+     <td><span className="tag-resource-type">{TYPES[resource?.type??'']??resource?.type??'No identificado'}</span></td>
+     <td>{isVerified?(category==='Con etiquetas'?<div className="tag-chips">{keys.length?keys.slice(0,3).map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} registradas</span>}{keys.length>3&&<small>+{keys.length-3}</small>}</div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
+     <td><span className={'tag-check-state '+(row.unit.status==='MEASURED'?'verified':row.unit.status==='PARTIALLY_MEASURED'?'partial':'unknown')}>{row.unit.status==='MEASURED'?'Verificado':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':STATES[row.unit.status]}</span></td>
+     <td><button className="icon-button" aria-label={'Abrir '+row.name} onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><Glyph name="arrow" size={15}/></button></td>
+    </tr>;
+   })}</tbody></table></div>
+   {!filtered.length&&<div className="metric-rec-empty">No hay recursos que coincidan con los filtros seleccionados.</div>}
+   <div className="tag-pagination"><span>{filtered.length?'Mostrando '+(currentPage*pageSize+1)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' de '+filtered.length:'0 resultados'}</span><div><button className="secondary compact" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Anterior</button><span>Página {currentPage+1} de {pages}</span><button className="secondary compact" disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>Siguiente</button></div></div>
+  </section>}
+  {view.note&&<aside className="metric-method-note"><Glyph name="info" size={16}/><p>{view.note}</p></aside>}
+  <section className="metric-recommendations-section"><div className="detail-section-heading"><div><h2>Recomendaciones de esta medición</h2><p>Acciones relacionadas con el etiquetado de recursos, no con el pilar completo.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>
+ </main>;
+}
