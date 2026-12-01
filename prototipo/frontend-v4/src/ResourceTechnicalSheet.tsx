@@ -1,9 +1,9 @@
 import React from 'react';
-import {CATALOG,STATES,TYPES,fmt,label,type Measurement,type Unit,type Report,type Recommendation,type Scan,type Resource} from './model.ts';
+import {CATALOG,STATES,TYPES,fmt,label,type Measurement,type Unit,type Report,type Recommendation,type Scan} from './model.ts';
 import {Glyph,pillarColors} from './ui.tsx';
 
 type Props={report:Report;resourceId:string;context?:{measurement:Measurement;unit:Unit};recommendations:Recommendation[];aiStatus:Scan['aiStatus'];onOpenRelated:(id:string)=>void;onOpenRecommendation:(r:Recommendation)=>void};
-const resourceService:Record<string,string>={knowledge_base:'Amazon Bedrock',agent:'Amazon Bedrock',runtime:'Amazon Bedrock AgentCore',gateway:'Amazon Bedrock AgentCore',s3_bucket:'Amazon S3',vector_bucket:'Amazon S3 Vectors',vector_index:'Amazon S3 Vectors',aoss_collection:'Amazon OpenSearch Serverless',kms_key:'AWS KMS',iam_role:'AWS IAM',trail:'AWS CloudTrail',log_group:'Amazon CloudWatch Logs',backup_vault:'AWS Backup'};
+const resourceService:Record<string,string>={knowledge_base:'Amazon Bedrock',agent:'Amazon Bedrock',runtime:'Amazon Bedrock AgentCore',gateway:'Amazon Bedrock AgentCore',s3_bucket:'Amazon S3',vector_bucket:'Amazon S3 Vectors',aoss_collection:'Amazon OpenSearch Serverless',kms_key:'AWS KMS',iam_role:'AWS IAM',trail:'AWS CloudTrail',log_group:'Amazon CloudWatch Logs',backup_vault:'AWS Backup'};
 const iconFor=(type?:string)=>type==='knowledge_base'?'database':type?.includes('bucket')?'folder':type==='iam_role'?'shield':type==='agent'||type==='runtime'?'bot':type==='vector_index'||type==='aoss_collection'?'layers':'file';
 const relationLabels:Record<string,string>={has_data_source:'Origen de datos',reads_from_bucket:'Origen documental',uses_role:'Rol asociado',uses_vector_storage:'Almacenamiento vectorial',contains_index:'Índice vectorial',encrypted_by:'Clave de cifrado',delivers_logs_to:'Destino de registros',backup_destination:'Destino de respaldo',uses_kb:'Knowledge Base asociada'};
 const certaintyLabels:Record<string,string>={verified:'Verificada',configured:'Configurada',potential:'Potencial',unresolved:'Sin resolver'};
@@ -18,7 +18,7 @@ function TagResult({unit}:{unit:Unit}){
  const awsKeys=read&&Array.isArray(f.aws_generated_tag_keys)?[...new Set(f.aws_generated_tag_keys.filter((k:unknown):k is string=>typeof k==='string'&&k.length>0))]:null;
  return <div className="sheet-result-content">
   <div className="sheet-result-lead"><span className="sheet-result-number">{fmt(count)}</span><div><h3>Etiquetas personalizadas</h3><p>{!applicable?'No aplica a este recurso.':!read?'No se pudo verificar el etiquetado.':count===null?'Lectura registrada, cantidad no informada.':count===0?'No se observaron etiquetas personalizadas.':'Lectura de etiquetas registrada.'}</p></div></div>
-  <div className="sheet-inline-fields"><SummaryField name="Lectura de etiquetas" value={!applicable?'No aplica':read?'Realizada':f.tags_read===false?'No realizada':'No verificada'}/>{knownText(f.tag_support)&&<SummaryField name="Soporte de etiquetas" value={f.tag_support}/>}</div>
+  <div className="sheet-inline-fields"><SummaryField name="Lectura de etiquetas" value={!applicable?'No aplica':read?'Realizada':'No verificada'}/>{knownText(f.tag_support)&&<SummaryField name="Soporte de etiquetas" value={f.tag_support}/>}</div>
   {keys.length>0?<div className="sheet-tag-list"><h4>Claves observadas</h4><div className="sheet-tag-chips">{keys.map(k=><span key={k}>{k}</span>)}</div>{count!==null&&count>keys.length&&<small>{count-keys.length} claves adicionales sin nombre informado.</small>}</div>:read&&count!==0?<p className="sheet-muted">No se informaron nombres de claves.</p>:null}
   {awsKeys!==null&&awsKeys.length>0&&<div className="sheet-tag-list"><h4>Etiquetas generadas por AWS</h4><div className="sheet-tag-chips neutral">{awsKeys.map(k=><span key={k}>{k}</span>)}</div></div>}
   <small className="sheet-muted">Las etiquetas registradas no acreditan por sí solas la identidad del responsable. Se muestran las claves disponibles en el diagnóstico, no valores supuestos.</small>
