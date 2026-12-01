@@ -441,3 +441,66 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
 .sheet-rec-static:hover{background:white;color:#243b53;border-color:#c9d4df}
 .sheet-rec-static .sheet-rec-reason{color:#536b83;margin-top:3px}
 .sheet-result-header .status{white-space:nowrap}
+
+
+/* v4.10 — restore the v3 full-viewport explorer, with overlaid controls. */
+html:has(.explorer-focus),body:has(.explorer-focus){overflow:hidden}
+.explorer-focus>.sidebar,.explorer-focus>.workspace>.topbar,.explorer-focus>.workspace>.snapshot,.explorer-focus>.workspace>.main>.page-title{visibility:hidden;pointer-events:none}
+.explorer-focus>.workspace{min-height:100dvh}
+.explorer.explorer-immersive{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;z-index:40;border:0;border-radius:0;overflow:hidden;background:#f5f8fd}
+.explorer-immersive .explorer-layout,.explorer-immersive .canvas-wrap{position:absolute;inset:0;display:block;min-height:0;width:100%;height:100%;overflow:hidden}
+.explorer-immersive .canvas-wrap{background-color:#f5f8fd;background-image:radial-gradient(#cbd8e9 .85px,transparent .85px);background-size:21px 21px}
+.explorer-immersive .explorer-canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.immersive-heading,.immersive-mode,.explorer-immersive .immersive-filters,.immersive-inspector-toggle,.explorer-immersive .immersive-inspector,.immersive-context,.explorer-immersive .immersive-zoom,.explorer-immersive .minimap{background:#fff;border:1px solid #c1cfdf;border-radius:8px;box-shadow:0 3px 12px #203b5d12}
+.immersive-heading{position:absolute;top:14px;left:16px;z-index:5;display:flex;gap:10px;align-items:center;padding:8px 12px}
+.immersive-heading small{display:block;font-size:9px;color:#64788e;font-weight:700;letter-spacing:.055em}
+.immersive-heading h1{font-size:16px;line-height:1.2;letter-spacing:0}
+.immersive-back{display:grid;place-items:center;width:35px;height:35px;border:1px solid #cbd8e5;background:#f4f7fb;color:#315fba;border-radius:50%;padding:0}
+.immersive-back:hover:not(:disabled){background:#e5eef9;color:#174a91}
+.immersive-mode{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:5px}
+.immersive-mode button{display:flex;align-items:center;gap:7px;border:1px solid transparent;background:white;color:#516981;font-size:12px;padding:9px 13px;border-radius:6px;white-space:nowrap}
+.immersive-mode button.active{background:#eaf2fc;color:#2458a4;border-color:#bcd0ec;font-weight:700}
+.immersive-mode button:hover:not(:disabled){background:#eef4fc;color:#2458a4}
+.explorer-immersive .immersive-filters{top:82px;left:16px;right:auto;display:flex;flex-direction:column;gap:9px;padding:11px 12px;width:min(470px,calc(100vw - 44px));max-height:43dvh;z-index:6;overflow:visible}
+.immersive-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#405a75}
+.immersive-filter-heading button{font-size:11px;padding:4px 8px;border-radius:999px}
+.explorer-immersive .immersive-filters.collapsed{width:auto}
+.immersive-filter-row{display:flex;align-items:center;gap:8px;min-width:0}
+.immersive-filter-row>.choice{flex:1;min-width:0}
+.immersive-filter-row .choice-trigger{min-height:35px;font-size:12px;border-radius:999px}
+.immersive-search{display:flex;align-items:center;gap:7px;border:1px solid #b8c8db;border-radius:999px;padding:0 10px;min-width:0;flex:1 1 185px;color:#64788e;background:white}
+.immersive-search input{border:0;outline:none;min-width:0;width:100%;background:transparent;padding:9px 0;font-size:12px}
+.immersive-search:focus-within{outline:2px solid #a8c6e9}
+.immersive-link-toggle{flex:none;font-size:11px;border-radius:999px;padding:8px 11px}
+.immersive-inspector-toggle{position:absolute;top:14px;right:16px;z-index:7;display:flex;align-items:center;gap:7px;padding:11px 13px;font-size:12px;color:#405a75}
+.explorer-immersive .immersive-inspector{position:absolute;top:75px;right:16px;bottom:145px;width:min(330px,calc(100vw - 32px));max-height:none;z-index:4;overflow:auto;padding:15px;gap:11px}
+.explorer-immersive .immersive-inspector[hidden]{display:none}
+.immersive-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.immersive-inspector-heading h3{font-size:15px}
+.immersive-inspector-heading button{font-size:19px;padding:1px 8px;line-height:1.2}
+.explorer-immersive .minimap{right:16px;bottom:56px;width:150px;height:82px;z-index:3}
+.explorer-immersive .immersive-zoom{top:auto;left:auto;right:16px;bottom:12px;display:flex;align-items:center;gap:3px;padding:5px;z-index:4}
+.immersive-zoom button{display:grid;place-items:center;min-width:30px;height:29px;padding:3px 8px;font-size:16px;background:#fff;border:1px solid #d1dbe7;color:#345778}
+.immersive-zoom button:hover:not(:disabled){background:#e9f2fd;color:#2458a4}
+.immersive-zoom span{font-size:11px;color:#526980;font-variant-numeric:tabular-nums;padding:0 3px}
+.explorer-immersive .canvas-caption{left:16px;bottom:54px;max-width:calc(100% - 196px);padding:5px 8px;background:#ffffffdd;border-radius:4px;font-size:11px}
+.immersive-context{position:absolute;left:16px;bottom:12px;z-index:3;padding:9px 12px;color:#526980;font-size:11px;max-width:calc(100vw - 220px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:950px){
+ .immersive-mode{top:76px;left:16px;transform:none}
+ .explorer-immersive .immersive-filters{top:126px}
+ .explorer-immersive .immersive-inspector{top:76px}
+}
+@media(max-width:650px){
+ .immersive-heading{top:9px;left:9px;padding:6px 9px;max-width:calc(100vw - 135px)}
+ .immersive-heading h1{font-size:13px}
+ .immersive-heading small{font-size:8px}
+ .immersive-inspector-toggle{top:9px;right:9px;padding:9px;font-size:10px}
+ .immersive-mode{top:65px;left:9px;right:9px;justify-content:center}
+ .immersive-mode button{font-size:11px;padding:8px 10px}
+ .explorer-immersive .immersive-filters{top:111px;left:9px;width:calc(100vw - 18px);padding:9px}
+ .immersive-filter-row{flex-wrap:wrap}
+ .explorer-immersive .immersive-inspector{top:110px;right:9px;bottom:142px;z-index:8;width:min(330px,calc(100vw - 18px))}
+ .explorer-immersive .minimap{width:110px;height:65px;right:9px}
+ .immersive-context{left:9px;max-width:calc(100vw - 175px);font-size:10px}
+ .explorer-immersive .canvas-caption{left:9px;max-width:calc(100vw - 135px);font-size:10px}
+}
