@@ -70,7 +70,7 @@ export function MetricPreview({m,report,title,id,onOpen,recCount=0}:{m?:Measurem
  const segments=v?.segments??[];
  const total=segments.reduce((n,s)=>n+s.value,0);
  const isResponsibility=id==='RES-01-M01';
- const isVisibility=id.startsWith('VIS-');
+ const isVisibility=/^(VIS|CAL|SEG|CUM)-/.test(id);
  return <article className={'metric-preview '+(isResponsibility?'responsibility-preview ':isVisibility?'responsibility-preview visibility-preview ':'')+(m?.status==='NOT_MEASURED'?'hatched':'')}>
   <div className="preview-heading"><span className="preview-symbol"><MetricGlyph name={p.icon}/></span><div><h3>{title}</h3><span className="preview-id">{id}</span></div></div>
   <p className="preview-question">{p.question}</p>

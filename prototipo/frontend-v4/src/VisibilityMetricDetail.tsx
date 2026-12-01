@@ -1,9 +1,10 @@
 import React,{useEffect,useState} from 'react';
 import {type Measurement,type Report,type Unit,type Recommendation,type Scan,fmt,isNum,STATES,TYPES,label} from './model.ts';
 import {metricView,type Cell} from './metrics.ts';
-import {ChoiceSelect,Glyph} from './ui.tsx';
+import {ChoiceSelect,Glyph,pillarColors} from './ui.tsx';
+import {remainingSummary,remainingTable,type EvidenceSummary,type SummaryCategory} from './RemainingMetricViews.ts';
 
-type Category={name:string;value:number|null;tone:'blue'|'slate'|'amber'};
+type Category=SummaryCategory;
 const colors={blue:'#285bd7',slate:'#a7b5ca',amber:'#d09a3c'};
 const validCount=(v:unknown):v is number=>isNum(v)&&v>=0&&Number.isInteger(v);
 const asCount=(v:unknown)=>validCount(v)?v:null;
@@ -23,8 +24,9 @@ const configValue=(v:unknown,keys:string[]):string|null=>{
 const modelName=(v:unknown)=>{const t=textValue(v);return t?t.split('/').pop()??t:null};
 const knownSum=(units:Unit[],key:string)=>units.length&&units.every(u=>readable(u)&&validCount(u.facts[key]))?units.reduce((n,u)=>n+u.facts[key],0):null;
 const distinctRefs=(units:Unit[],key:string)=>new Set(units.map(u=>textValue(u.facts[key])).filter(Boolean)).size;
-type VisSummary={categories:Category[];denominator?:number|null;scope:string;heading:string;kind:'donut'|'counts';note?:string};
+type VisSummary=EvidenceSummary;
 export function visibilitySummary(m:Measurement,report:Report):VisSummary{
+ if(!m.measurement_id.startsWith('VIS-'))return remainingSummary(m,report);
  const v=metricView(m,report),units=m.units.filter(eligible);
  switch(m.measurement_id){
   case 'VIS-02-M01':{
@@ -46,16 +48,16 @@ export function visibilitySummary(m:Measurement,report:Report):VisSummary{
 export function VisibilitySummary({measurement,report,compact=false,selected='all',onSelect}:{measurement:Measurement;report:Report;compact?:boolean;selected?:string;onSelect?:(s:string)=>void}){
  const s=visibilitySummary(measurement,report);
  const d=s.denominator;
- const complete=s.kind==='donut'&&validCount(d)&&d>0&&s.categories.every(c=>validCount(c.value))&&s.categories.reduce((a,c)=>a+(c.value??0),0)===d;
+ const complete=s.kind==='donut'&&validCount(d)&&d>0&&s.categories.every(c=>validCount(c.value))&&s.categories.reduce((a,c)=>a+(validCount(c.value)?c.value:0),0)===d;
  const current=s.categories.find(c=>c.name===selected)??s.categories[0];
- const pct=(v:number|null)=>complete&&validCount(v)?fmt(Math.round(v/d!*1000)/10)+'%':'—';
+ const pct=(v:Cell)=>complete&&validCount(v)?fmt(Math.round(v/d!*1000)/10)+'%':'—';
  let offset=0;
- const arcs=complete?s.categories.map(c=>{const share=c.value!/d!*100;const gap=s.categories.filter(x=>(x.value??0)>0).length>1?Math.min(.7,share*.12):0;const a={...c,length:share-gap,offset:offset+gap/2};offset+=share;return a}):[];
+ const arcs=complete?s.categories.map(c=>{const share=Number(c.value)/d!*100;const gap=s.categories.filter(x=>Number(x.value)>0).length>1?Math.min(.7,share*.12):0;const a={...c,length:share-gap,offset:offset+gap/2};offset+=share;return a}):[];
  return <div className={'tag-composition visibility-composition '+(compact?'tag-composition-detail':'tag-composition-preview')+(s.kind==='counts'?' vis-counts':'')}>
   <div className="tag-composition-body">
    {s.kind==='donut'&&<div className="tag-composition-chart"><svg viewBox="0 0 160 160" role="img" aria-label={complete?s.categories.map(c=>c.name+': '+fmt(c.value)).join(', '):'Distribución no calculable'}>
     <circle cx="80" cy="80" r="63" stroke="#e6edf4" strokeWidth="17" fill="none"/>
-    {arcs.filter(a=>(a.value??0)>0).map(a=><circle key={a.name} cx="80" cy="80" r="63" pathLength="100" stroke={colors[a.tone]} strokeWidth="17" fill="none" strokeDasharray={a.length+' 100'} strokeDashoffset={-a.offset} transform="rotate(-90 80 80)" opacity={selected==='all'||selected===a.name||!s.categories.some(c=>c.name===selected)?1:.22}/>)}
+    {arcs.filter(a=>Number(a.value)>0).map(a=><circle key={a.name} cx="80" cy="80" r="63" pathLength="100" stroke={colors[a.tone]} strokeWidth="17" fill="none" strokeDasharray={a.length+' 100'} strokeDashoffset={-a.offset} transform="rotate(-90 80 80)" opacity={selected==='all'||selected===a.name||!s.categories.some(c=>c.name===selected)?1:.22}/>)}
     <text x="80" y="78" textAnchor="middle" fill="#243b53" fontSize="29" fontWeight="700">{pct(current?.value??null)}</text>
     <text x="80" y="94" textAnchor="middle" fill="#526980" fontSize="10">{complete?'Del total':d===0?'Sin elementos':'No calculable'}</text>
     {complete&&current&&<text x="80" y="108" textAnchor="middle" fill="#526980" fontSize="9">{fmt(current.value)} de {fmt(d)}</text>}
@@ -71,6 +73,7 @@ export function VisibilitySummary({measurement,report,compact=false,selected='al
 }
 type VisRow={unit:Unit;ref:string;name:string;type:string;region:string;cells:Cell[];categories:string[]};
 function visibilityRows(m:Measurement,report:Report):{heading:string;columns:string[];rows:VisRow[]}{
+ if(!m.measurement_id.startsWith('VIS-'))return remainingTable(m,report);
  const make=(u:Unit,cells:Cell[],categories:string[]=[],ref=refOf(u)):VisRow=>{const r=report.resources.find(x=>x.resource_id===ref);return {unit:u,ref,name:label(report,ref),type:TYPES[r?.type??'']??r?.type??'No identificado',region:r?.region??'Región no informada',cells,categories}};
  const units=m.units;
  switch(m.measurement_id){
@@ -103,12 +106,14 @@ export function VisibilityMetricDetail({measurement:m,report,title,question,onBa
  const pages=Math.max(1,Math.ceil(filtered.length/8)),p=Math.min(page,pages-1);
  const unavailable=m.status==='NOT_MEASURED'||m.status==='NOT_APPLICABLE';
  const samples=m.measurement_id==='VIS-02-M01'?m.units.filter(u=>u.facts.document_metadata):[];
- const icon=m.measurement_id==='VIS-02-M01'?'file':m.measurement_id==='VIS-02-M02'?'file':m.measurement_id==='VIS-04-M01'?'layers':'quality';
- return <section className="responsibility-detail visibility-detail" style={{'--pillar':'#1484b8','--metric-accent':'#1484b8'} as React.CSSProperties}>
-  <nav className="detail-breadcrumb"><button className="link" onClick={onBack}><Glyph name="back" size={14}/> Diagnóstico · Visibilidad</button><span>/</span><b>{title}</b></nav>
-  <header className="responsibility-hero"><div className="responsibility-title"><span className="responsibility-icon"><Glyph name={icon} size={22}/></span><div><span className="eyebrow">{m.measurement_id} · VISIBILIDAD</span><h1>{title}</h1><p>{question}</p></div></div><span className={'status '+m.status}><i/>{STATES[m.status]}</span></header>
+ const pillar=m.measurement_id.startsWith('VIS-')?1:m.measurement_id.startsWith('CAL-')?2:m.measurement_id.startsWith('SEG-')?3:4;
+ const pillarName=['Responsabilidad','Visibilidad','Calidad','Seguridad','Cumplimiento y privacidad'][pillar];
+ const icon=pillar===1?(m.measurement_id==='VIS-04-M01'?'layers':m.measurement_id==='VIS-05-M02'?'quality':'file'):pillar===2?'quality':pillar===3?'shield':'privacy';
+ return <section className={'responsibility-detail visibility-detail standard-metric-detail pillar-detail-'+pillar} style={{'--pillar':pillarColors[pillar],'--metric-accent':pillarColors[pillar]} as React.CSSProperties}>
+  <nav className="detail-breadcrumb"><button className="link" onClick={onBack}><Glyph name="back" size={14}/> Diagnóstico · {pillarName}</button><span>/</span><b>{title}</b></nav>
+  <header className="responsibility-hero"><div className="responsibility-title"><span className="responsibility-icon"><Glyph name={icon} size={22}/></span><div><span className="eyebrow">{m.measurement_id} · {pillarName.toLocaleUpperCase('es')}</span><h1>{title}</h1><p>{question}</p></div></div><span className={'status '+m.status}><i/>{STATES[m.status]}</span></header>
   <section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div>{recommendations.some(r=>r.origin==='ai')&&<span className="ai-marker"><Glyph name="spark" size={14}/> IA</span>}</div>{recommendationContent}</section>
-  {!unavailable&&<section className="tag-distribution-section compact-tag-distribution"><div className="compact-tag-heading"><h2>{summary.heading}</h2><p>{summary.kind==='donut'?(m.measurement_id==='VIS-02-M02'?'Filtra orígenes que contienen PDF de la categoría.':'Selecciona una categoría para filtrar los recursos.'):summary.note}</p>{category!=='all'&&<button className="link" onClick={()=>setCategory('all')}>Mostrar todos</button>}</div><VisibilitySummary measurement={m} report={report} compact selected={category} onSelect={setCategory}/></section>}
+  {!unavailable&&<section className="tag-distribution-section compact-tag-distribution"><div className="compact-tag-heading"><h2>{summary.heading}</h2><p>{summary.kind==='donut'?(['VIS-02-M02','CAL-04'].includes(m.measurement_id)?'Filtra orígenes con elementos de la categoría.':'Selecciona una categoría para filtrar los recursos.'):summary.note}</p>{category!=='all'&&<button className="link" onClick={()=>setCategory('all')}>Mostrar todos</button>}</div><VisibilitySummary measurement={m} report={report} compact selected={category} onSelect={setCategory}/></section>}
   {unavailable&&<section className="panel detail-unavailable"><h2>{m.status==='NOT_APPLICABLE'?'No aplica al alcance':'Evidencia no disponible'}</h2><p>{m.reason_codes?.join(' · ')||'No se dispone de evidencia suficiente para esta medición.'}</p>{m.limitations?.map((x,i)=><small key={i}>{x}</small>)}</section>}
   <section className="tag-resource-section">
    <div className="detail-section-heading resource-heading"><div><h2>{table.heading} <span className="tag-table-count">({filtered.length})</span></h2><p>{filtered.length} de {table.rows.length} unidades · selecciona el nombre para consultar su evidencia.</p></div></div>
@@ -128,6 +133,7 @@ export function VisibilityMetricDetail({measurement:m,report,title,question,onBa
    <div className="tag-pagination"><span>{filtered.length?'Mostrando '+(p*8+1)+'–'+Math.min((p+1)*8,filtered.length)+' de '+filtered.length:'0 resultados'}</span><div><button className="secondary compact" disabled={p===0} onClick={()=>setPage(p-1)}>Anterior</button><span>Página {p+1} de {pages}</span><button className="secondary compact" disabled={p>=pages-1} onClick={()=>setPage(p+1)}>Siguiente</button></div></div>
    <small className="vis-table-note">— = información no disponible. {summary.note}</small>
   </section>
+  {m.measurement_id==='CAL-07'&&m.units.some(u=>readable(u)&&Array.isArray(u.facts.jobs)&&u.facts.jobs.length>0)&&<section className="tag-resource-section"><div className="resource-heading"><h2>Historial de ejecuciones observado</h2><p>Estados registrados en las unidades consultadas.</p></div><div className="tag-table-scroll"><table className="tag-table"><thead><tr><th>Origen</th><th>Ejecución</th><th>Estado</th><th>Duración (s)</th><th>Documentos consultados</th><th>Fallidos</th></tr></thead><tbody>{m.units.filter(readable).flatMap(u=>arr(u.facts.jobs).slice(0,20).map((j,i)=><tr key={u.unit_id+'-'+i}><td><button className="link" onClick={()=>onOpenUnit(m,u,refOf(u))}>{label(report,refOf(u))}</button></td><td>{fmt(j.ingestion_job_id??j.job_id??null)}</td><td>{fmt(j.status)}</td><td>{fmt(j.duration_seconds)}</td><td>{fmt(j.documents_scanned??j.statistics?.numberOfDocumentsScanned)}</td><td>{fmt(j.documents_failed??j.statistics?.numberOfDocumentsFailed)}</td></tr>))}</tbody></table></div><small className="vis-table-note">Hasta 20 ejecuciones por unidad; el detalle de evidencia conserva los datos originales.</small></section>}
   {samples.length>0&&<section className="tag-resource-section"><div className="resource-heading"><h2>Muestras de metadatos de objetos</h2><p>Observaciones separadas de las descripciones de recursos.</p></div><div className="tag-table-scroll"><table className="tag-table"><thead><tr><th>Origen</th><th>Muestra</th><th>Consultados</th><th>Con metadatos propios</th><th>Verificación</th></tr></thead><tbody>{samples.map(u=><tr key={u.unit_id}><td><button className="link" onClick={()=>onOpenUnit(m,u,refOf(u))}>{label(report,refOf(u))}</button></td><td>{fmt(u.facts.sample_size)}</td><td>{fmt(u.facts.queried_count)}</td><td>{fmt(u.facts.documents_with_custom_metadata)}</td><td>{STATES[u.status]}</td></tr>)}</tbody></table></div></section>}
  </section>
 }
