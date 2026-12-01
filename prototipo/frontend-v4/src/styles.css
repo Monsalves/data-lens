@@ -657,3 +657,17 @@ html:has(.explorer-focus),body:has(.explorer-focus){overflow:hidden}
 .sheet-unit-notes>p{font-size:11px;color:#64788e;overflow-wrap:anywhere}
 @media(max-width:900px){.geo-map-focus-label{top:108px;left:16px;max-width:calc(100vw - 45px)}.explorer-immersive:has(.immersive-advanced) .geo-map-focus-label{top:170px}.explorer-immersive.inspector-visible .geo-map-focus-label{max-width:calc(100vw - var(--inspector-width) - 45px)}}
 @media(max-width:600px){.explorer-immersive.inspector-visible .geo-map-focus-label{max-width:calc(100vw - 45px)}}
+
+
+/* v4.14 — geographic camera motion, regional topology and wider final sheet. */
+.explorer-immersive{--inspector-width:min(460px,43vw)}
+.explorer-immersive .immersive-inspector{padding:23px 22px;scrollbar-gutter:stable}
+.explorer-immersive .sheet-identity h2{font-size:22px}
+.explorer-immersive .sheet-field-grid{gap:12px 15px}
+.explorer-immersive .sheet-individual-result>summary{padding:11px 12px;gap:9px}
+.geo-expanded-region{animation:geo-network-enter .3s ease-out both}
+.geo-regional-network{pointer-events:auto}
+@keyframes geo-network-enter{from{opacity:0}to{opacity:1}}
+@media(max-width:1050px){.explorer-immersive{--inspector-width:min(420px,46vw)}}
+@media(max-width:650px){.explorer-immersive{--inspector-width:min(400px,88vw)}.explorer-immersive .immersive-inspector{padding:18px}}
+@media(prefers-reduced-motion:reduce){.geo-expanded-region{animation:none}}
