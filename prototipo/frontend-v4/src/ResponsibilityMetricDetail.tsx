@@ -62,19 +62,20 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    </div>
    <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
   </header>
-  {!unavailable&&<section className="detail-summary-block">
-   <div className="detail-section-heading"><div><h2>Alcance de la medición</h2><p>Conteos obtenidos de los resultados del diagnóstico.</p></div></div>
-   <div className="tag-summary-grid">{view.stats.map((s,i)=><div className="tag-summary-item" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong>{s.note&&<small>{s.note}</small>}</div>)}</div>
+  {!unavailable&&<section className="tag-scope-summary" aria-label="Alcance de la medición">
+   <span className="tag-scope-caption">ALCANCE</span>
+   <div className="tag-scope-counters">{summaryItems.map(s=><div className="tag-scope-counter" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong></div>)}</div>
   </section>}
   {!unavailable&&<section className="tag-distribution-section">
-   <div className="detail-section-heading"><div><h2>Distribución del etiquetado</h2><p>Clasificación de los recursos considerados en esta medición.</p></div></div>
-   {chartAvailable?<><div className="tag-distribution-bar" role="img" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><span key={s.name} title={s.name+': '+fmt(s.value)} style={{width:(s.value/segmentTotal*100)+'%',background:s.color}}/>)}</div><div className="tag-distribution-legend">{segments.map(s=><div className="tag-legend-item" key={s.name}><span className="tag-legend-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong></div>)}</div></>:<div className="metric-rec-empty">No hay datos suficientes para construir una distribución sin estimar valores.</div>}
+   <div className="detail-section-heading"><div><h2>Distribución del etiquetado</h2><p>Recursos clasificados según la evidencia de etiquetas propias.</p></div></div>
+   {chartAvailable?<div className="tag-distribution-cards" role="list" aria-label={segments.map(s=>s.name+': '+fmt(s.value)).join(', ')}>{segments.map(s=><div className="tag-distribution-card" role="listitem" key={s.name}><span className="tag-distribution-label"><i style={{background:s.color}}/>{s.name}</span><strong>{fmt(s.value)}</strong><small>{fmt(Math.round(s.value/segmentTotal*100))} % del total</small></div>)}</div>:<div className="metric-rec-empty">No hay datos suficientes para calcular la distribución.</div>}
   </section>}
   {unavailable?<section className="panel detail-unavailable"><h2>Esta medición no dispone de resultados verificables</h2><p>{measurement.reason_codes?.join(' · ')||'No se dispone de evidencia suficiente para esta medición.'}</p>{measurement.limitations?.length>0&&<ul>{measurement.limitations.map((x,i)=><li key={i}>{x}</li>)}</ul>}</section>:<section className="tag-resource-section">
    <div className="detail-section-heading resource-heading"><div><h2>Recursos evaluados</h2><p>{filtered.length} de {view.rows.length} recursos · selecciona uno para consultar su evidencia.</p></div></div>
    <div className="tag-table-tools">
     <label className="search"><Glyph name="search" size={15}/><input aria-label="Buscar recursos" placeholder="Buscar por nombre, tipo o etiqueta…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-    <div className="tag-filter"><ChoiceSelect label="Filtrar recursos" value={filter} onChange={setFilter} options={filterOptions}/></div>
+    <div className="tag-filter"><ChoiceSelect label="Etiquetado" value={tagFilter} onChange={setTagFilter} options={filterOptions}/></div>
+    <div className="tag-filter"><ChoiceSelect label="Tipo de recurso" value={typeFilter} onChange={setTypeFilter} options={typeOptions}/></div>
    </div>
    <div className="tag-table-scroll"><table className="tag-table"><thead><tr><th>Recurso</th><th>Tipo</th><th>Etiquetas personalizadas</th><th>Verificación</th><th aria-label="Abrir detalle"/></tr></thead><tbody>{pageRows.map(row=>{
     const resource=resources.get(row.ref??'');
