@@ -1,7 +1,7 @@
 import {type Measurement,type Report,type Unit,fmt,isNum,label,TYPES} from './model.ts';
 import {metricView,type Cell,type Row} from './metrics.ts';
 
-export type SummaryCategory={name:string;value:Cell;tone:'blue'|'slate'|'amber'};
+export type SummaryCategory={name:string;value:Cell;tone:'blue'|'slate'|'amber'|'unknown'};
 export type EvidenceSummary={categories:SummaryCategory[];denominator?:number|null;scope:string;heading:string;kind:'donut'|'counts';note?:string};
 export type EvidenceRow={unit:Unit;ref:string;name:string;type:string;region:string;cells:Cell[];categories:string[]};
 export type EvidenceTable={heading:string;columns:string[];rows:EvidenceRow[]};
@@ -43,7 +43,7 @@ export function remainingSummary(m:Measurement,report:Report):EvidenceSummary{
  if(['SEG-01-06','SEG-02','SEG-08'].includes(id)){
   const relevant=id==='SEG-01-06'?units.filter(encryptionEligible):units;
   const labels=id==='SEG-01-06'?['Gestión cliente','Gestión AWS / servicio','Sin verificar']:id==='SEG-02'?['Denegación observada','Sin denegación observada','Sin verificar']:['Completa','Parcial','Ninguna','Sin verificar'];
-  const tones:SummaryCategory['tone'][]=id==='SEG-08'?['blue','amber','slate','amber']:['blue','slate','amber'];
+  const tones:SummaryCategory['tone'][]=id==='SEG-08'?['blue','amber','slate','unknown']:['blue','slate','amber'];
   return {...result(labels.map((name,i)=>c(name,relevant.filter(u=>categoryFor(id,u)===name).length,tones[i])),relevant.length),scope:fmt(relevant.length)+(id==='SEG-08'?' orígenes considerados':' unidades de recurso consideradas')};
  }
  if(id==='CAL-08'){
@@ -61,7 +61,7 @@ export function remainingSummary(m:Measurement,report:Report):EvidenceSummary{
  if(id==='CUM-06'){
   return result([c('Orígenes considerados',units.length),c('Orígenes con reglas S3',units.filter(u=>readable(u)&&Array.isArray(u.facts.s3_lifecycle?.rules)&&u.facts.s3_lifecycle.rules.length>0).length,'slate'),c('Reglas S3 sin verificar',units.filter(u=>!readable(u)||!Array.isArray(u.facts.s3_lifecycle?.rules)).length,'amber')]);
  }
- return result(v.stats.map((s,i)=>c(s.label,scalar(s.value),i===0?'blue':i===1?'slate':'amber')));
+ return result(v.stats.map((s,i)=>c(s.label,s.value==='No calculable'?null:scalar(s.value),i===0?'blue':i===1?'slate':'amber')));
 }
 export function remainingTable(m:Measurement,report:Report):EvidenceTable{
  const id=m.measurement_id,v=metricView(m,report);
@@ -73,7 +73,7 @@ export function remainingTable(m:Measurement,report:Report):EvidenceTable{
   if(['SEG-01-06','SEG-02','SEG-08'].includes(id))categories=[id==='SEG-01-06'&&!encryptionEligible(u)?'Fuera de distribución':categoryFor(id,u)];
   if(id==='CAL-04'&&readable(u)){
    const f=u.facts,i=count(f.indexed_count),verified=count(f.status_verified_count),unknown=count(f.status_unknown_count);
-   categories=[...(i!==null&&i>0?['Indexados confirmados']:[]),...(i!==null&&verified!==null&&verified>i?['Otros estados verificados']:[]),...(unknown!==null&&unknown>0||i===null||verified===null?['Sin verificar']:[])];
+   categories=[...(i!==null&&i>0?['Indexados confirmados']:[]),...(i!==null&&verified!==null&&verified>i?['Otros estados verificados']:[]),...(unknown===null||unknown>0||i===null||verified===null?['Sin verificar']:[])];
   }else if(id==='CAL-04')categories=[applicable(u)?'Sin verificar':'No aplica'];
   return {unit:u,ref,name:r.name,type:TYPES[resource?.type??'']??resource?.type??'No identificado',region:resource?.region??'Región no informada',cells,categories};
  };

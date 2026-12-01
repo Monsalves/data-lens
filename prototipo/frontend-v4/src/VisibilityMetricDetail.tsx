@@ -5,7 +5,7 @@ import {ChoiceSelect,Glyph,pillarColors} from './ui.tsx';
 import {remainingSummary,remainingTable,type EvidenceSummary,type SummaryCategory} from './RemainingMetricViews.ts';
 
 type Category=SummaryCategory;
-const colors={blue:'#285bd7',slate:'#a7b5ca',amber:'#d09a3c'};
+const colors={blue:'#285bd7',slate:'#a7b5ca',amber:'#d09a3c',unknown:'#64748b'};
 const validCount=(v:unknown):v is number=>isNum(v)&&v>=0&&Number.isInteger(v);
 const asCount=(v:unknown)=>validCount(v)?v:null;
 const obj=(v:unknown):Record<string,any>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,any>:{};
@@ -53,7 +53,7 @@ export function VisibilitySummary({measurement,report,compact=false,selected='al
  const pct=(v:Cell)=>complete&&validCount(v)?fmt(Math.round(v/d!*1000)/10)+'%':'—';
  let offset=0;
  const arcs=complete?s.categories.map(c=>{const share=Number(c.value)/d!*100;const gap=s.categories.filter(x=>Number(x.value)>0).length>1?Math.min(.7,share*.12):0;const a={...c,length:share-gap,offset:offset+gap/2};offset+=share;return a}):[];
- return <div className={'tag-composition visibility-composition '+(compact?'tag-composition-detail':'tag-composition-preview')+(s.kind==='counts'?' vis-counts':'')}>
+ return <div className={'tag-composition visibility-composition '+(compact?'tag-composition-detail':'tag-composition-preview')+(s.kind==='counts'?' vis-counts':'')+(!measurement.measurement_id.startsWith('VIS-')?' extended-composition':'')}>
   <div className="tag-composition-body">
    {s.kind==='donut'&&<div className="tag-composition-chart"><svg viewBox="0 0 160 160" role="img" aria-label={complete?s.categories.map(c=>c.name+': '+fmt(c.value)).join(', '):'Distribución no calculable'}>
     <circle cx="80" cy="80" r="63" stroke="#e6edf4" strokeWidth="17" fill="none"/>
@@ -63,7 +63,7 @@ export function VisibilitySummary({measurement,report,compact=false,selected='al
     {complete&&current&&<text x="80" y="108" textAnchor="middle" fill="#526980" fontSize="9">{fmt(current.value)} de {fmt(d)}</text>}
    </svg></div>}
    <div className="tag-composition-categories">{s.categories.map(c=>{
-    const contents=<><strong className="tag-composition-number">{fmt(c.value)}</strong><span className="tag-composition-copy"><b>{c.name}</b><small>{s.kind==='donut'?(complete?pct(c.value)+' del total':c.value===null?'Sin evidencia':'Conteo observado'):c.value===null?'Sin evidencia':'Conteo observado'}</small></span></>;
+    const contents=<><strong className="tag-composition-number">{fmt(c.value)}</strong><span className="tag-composition-copy"><b>{c.name}</b><small>{s.kind==='donut'?(complete?pct(c.value)+' del total':c.value===null?'Sin evidencia':'Conteo observado'):c.value===null?'Sin evidencia':typeof c.value==='string'?'Valor observado':'Conteo observado'}</small></span></>;
     return onSelect&&s.kind==='donut'?<button type="button" className={'tag-composition-category '+c.tone+(selected===c.name?' active':'')} key={c.name} aria-pressed={selected===c.name} onClick={()=>onSelect(selected===c.name?'all':c.name)}>{contents}</button>:<div className={'tag-composition-category '+c.tone} key={c.name}>{contents}</div>;
    })}</div>
   </div>
