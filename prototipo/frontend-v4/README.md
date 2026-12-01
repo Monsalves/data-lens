@@ -1,0 +1,3 @@
+# Data Lens v4 — revisión web React
+
+Vista de revisión pública con escenarios ficticios, sin conexiones reales, credenciales ni datos identificables de cuentas. El código corresponde a la entrega React v4. Los conteos de ejemplo no constituyen evidencia AWS. npm install; npm run dev para desarrollo. npm run build:pages se usa en el pipeline existente de Pages. La comprobación estricta de tipos y la integración FastAPI siguen pendientes. No introducir credenciales reales. El importador procesa JSON en memoria local; utilizar únicamente archivos saneados. No se modifica el backend ni el prototipo anterior. Datos cartográficos Natural Earth (dominio público).
