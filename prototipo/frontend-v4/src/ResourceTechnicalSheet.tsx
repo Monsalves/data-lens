@@ -27,12 +27,16 @@ export function ResourceTechnicalSheet({report,resourceId,context:initialContext
  const resource=report.resources.find(r=>r.resource_id===resourceId);
  const type=resource?.type??'',service=knownText(resource?.service)??resourceService[type]??null;
  const candidates=report.measurements.flatMap(measurement=>measurement.units.filter(unit=>unitDescribesResource(measurement,unit,resourceId)).map(unit=>({measurement,unit})));
+ const roleIds=showResourceResults?Array.from(new Set(report.relationships.filter(e=>['verified','configured'].includes(e.certainty)&&e.from_resource_id===resourceId&&e.to_resource_id&&report.resources.some(r=>r.resource_id===e.to_resource_id&&r.type==='iam_role')).map(e=>e.to_resource_id!))):[];
+ const roleMeasurement=report.measurements.find(m=>m.measurement_id==='SEG-04');
+ const roleResults=roleIds.map(id=>({id,resource:report.resources.find(r=>r.resource_id===id),units:roleMeasurement?.units.filter(u=>unitDescribesResource(roleMeasurement,u,id))??[]}));
+ const roleEvidenceRefs=roleResults.flatMap(r=>[...(r.resource?.evidence_refs??[]),...r.units.flatMap(u=>u.evidence_refs??[])]);
  const contexts=initialContext?[initialContext]:candidates;
  const preferred=preferredMeasurement?candidates.filter(x=>x.measurement.measurement_id===preferredMeasurement):[];
  const context=initialContext??(preferred.length===1?preferred[0]:undefined);
  const cat=context?CATALOG.find(c=>c[0]===context.measurement.measurement_id):undefined;
  const color=cat?pillarColors[cat[1]]:'#64788e';
- const evidenceRefs=new Set([...(resource?.evidence_refs??[]),...(context?.unit.evidence_refs??(showResourceResults?candidates:preferred).flatMap(x=>x.unit.evidence_refs??[]))]);
+ const evidenceRefs=new Set([...roleEvidenceRefs,...(resource?.evidence_refs??[]),...(context?.unit.evidence_refs??(showResourceResults?candidates:preferred).flatMap(x=>x.unit.evidence_refs??[]))]);
  const evidence=report.evidence.filter(e=>typeof e.evidence_id==='string'&&evidenceRefs.has(e.evidence_id));
  const recs=recommendations.filter(r=>{
   const explicit=r.resource_refs.includes(resourceId);
@@ -55,6 +59,29 @@ export function ResourceTechnicalSheet({report,resourceId,context:initialContext
    <div className="sheet-result-header"><div><Glyph name={context.measurement.measurement_id==='RES-01-M01'?'tag':cat?.[1]===2?'quality':cat?.[1]===3?'shield':cat?.[1]===4?'privacy':'file'} size={19}/><b>{contextTitle}</b></div><span className={'status '+context.unit.status}><i/>{STATES[context.unit.status]}</span></div>
    {context.measurement.measurement_id==='RES-01-M01'?<TagResult unit={context.unit}/>:<ContextualTechnicalResult measurement={context.measurement} unit={context.unit} report={report} resourceId={resourceId}/>}
   </div></section>}
+  {showResourceResults&&roleResults.length>0&&<section className="sheet-section sheet-identity-access">
+   <div className="sheet-section-heading"><h3><Glyph name="shield" size={17}/> Identidad y acceso</h3><small>{roleResults.length} {roleResults.length===1?'rol asociado':'roles asociados'}</small></div>
+   {roleResults.map(role=><div key={role.id} className="sheet-role-card">
+    <div className="sheet-role-heading"><span className="sheet-role-icon"><Glyph name="shield" size={21}/></span><div><small>Rol IAM asociado</small><b>{label(report,role.id)}</b>{role.resource?.arn&&<small className="sheet-role-arn">{role.resource.arn}</small>}</div></div>
+    {role.units.length>0&&roleMeasurement?role.units.map(u=>{
+     const known=u.status==='MEASURED'||u.status==='PARTIALLY_MEASURED';
+     const result=known?unitResult(roleMeasurement,u,report,role.id):null;
+     const wildcard=result?.fields.find(([k])=>k==='Declaraciones con comodines')?.[1];
+     const notes=[...new Set([...(u.reason_codes??[]),...(u.limitations??[])])];
+     return <div key={u.unit_id} className="sheet-role-result">
+      <div className="sheet-role-status"><small>Evaluación del rol · SEG-04</small><span className={'status '+u.status}><i/>{STATES[u.status]}</span></div>
+      <div className="sheet-field-grid"><SummaryField name="Políticas identificadas" value={result?.lead}/><SummaryField name="Declaraciones con comodines" value={wildcard}/><SummaryField name="Rol compartido" value={known?u.facts.shared_role:null}/></div>
+      <details className="sheet-individual-result"><summary><span className="sheet-individual-copy"><b>Permisos y evidencia del rol</b><small>{notes.length?notes.length+' observaciones registradas':'Consultar configuración observada'}</small></span><Glyph name="chevron" size={14}/></summary>
+       <ContextualTechnicalResult measurement={roleMeasurement} unit={u} report={report} resourceId={role.id}/>
+       {notes.length>0&&<div className="sheet-unit-notes"><b>Observaciones y limitaciones del rol</b>{notes.map((n,j)=><p key={j}>{n}</p>)}</div>}
+       <div className="sheet-unit-original"><EvidenceDisclosure title="Evidencia original del rol" data={u.facts}/></div>
+      </details>
+     </div>
+    }):<p className="sheet-muted">Rol asociado identificado, sin evaluación individual de permisos disponible.</p>}
+    {recommendations.filter(r=>r.resource_refs.includes(role.id)||(!r.resource_refs.length&&r.measurement_refs.includes('SEG-04')&&role.units.some(u=>u.scope_refs.length===1&&u.scope_refs[0]===role.id&&r.unit_refs.includes(u.unit_id)))).map(r=><div className="sheet-role-recommendation" key={r.id}><small className={'priority '+r.priority}>Recomendación del rol · {({high:'Alta',medium:'Media',low:'Baja'})[r.priority]} · {r.origin==='ai'?'IA':'Ilustrativa'}</small><b>{r.action}</b><small>{r.finding}</small><small>{r.reason}</small></div>)}
+   </div>)}
+   <small className="sheet-muted">Los resultados corresponden al rol asociado, no a una prueba de acceso efectivo del recurso.</small>
+  </section>}
   {showResourceResults&&!initialContext&&<section className="sheet-section sheet-resource-results">
    <div className="sheet-section-heading"><h3>Resultados individuales</h3><small>{new Set(candidates.map(x=>x.measurement.measurement_id)).size} mediciones</small></div>
    <p className="sheet-muted">Evidencia atribuible a este recurso. Los estados indican disponibilidad de información, no cumplimiento.</p>
