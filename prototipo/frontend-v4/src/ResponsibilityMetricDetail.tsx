@@ -62,6 +62,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    </div>
    <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
   </header>
+  {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>
   {!unavailable&&<section className="tag-scope-summary" aria-label="Alcance de la medición">
    <span className="tag-scope-caption">ALCANCE</span>
    <div className="tag-scope-counters">{summaryItems.map(s=><div className="tag-scope-counter" key={s.label}><span>{s.label}</span><strong>{fmt(s.value)}</strong></div>)}</div>
@@ -83,19 +84,22 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
     const tagCount=row.unit.facts.custom_tag_count;
     const category=row.category??'Sin verificar';
     const isVerified=row.unit.facts.tags_read===true;
-    const visibleKeys=keys.slice(0,3);
+    const maxVisible=Math.min(3,typeof tagCount==='number'?Math.max(0,tagCount):3);
+    const visibleKeys=keys.slice(0,maxVisible);
     const extraTags=Math.max(0,(typeof tagCount==='number'?tagCount:keys.length)-visibleKeys.length);
+    const verification=row.unit.status==='NOT_APPLICABLE'?'No aplica':row.unit.status==='NOT_MEASURED'?'No medido':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':isVerified?'Verificado':'Sin verificar';
+    const verificationClass=verification==='Verificado'?'verified':verification==='Parcial'?'partial':verification==='No aplica'?'not-applicable':verification==='No medido'?'not-measured':'unverified';
     return <tr key={row.unit.unit_id} onClick={()=>onOpenUnit(measurement,row.unit,row.ref)}>
      <td><button className="tag-resource-name" onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><span className="tag-resource-icon"><Glyph name={resource?.type==='knowledge_base'?'database':resource?.type?.includes('bucket')?'folder':resource?.type==='vector_index'?'layers':'file'}/></span><span><b>{row.name}</b><small>{resource?.region??'Región no informada'}</small></span></button></td>
      <td><span className="tag-resource-type">{TYPES[resource?.type??'']??resource?.type??'No identificado'}</span></td>
      <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{visibleKeys.length?visibleKeys.map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} etiquetas</span>}{extraTags>0&&<small>+{extraTags}</small>}</div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
-     <td><span className={'tag-check-state '+(row.unit.status==='MEASURED'?'verified':row.unit.status==='PARTIALLY_MEASURED'?'partial':row.unit.status==='NOT_APPLICABLE'?'not-applicable':'not-measured')}>{row.unit.status==='MEASURED'?'Verificado':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':row.unit.status==='NOT_APPLICABLE'?'No aplica':'No medido'}</span></td>
+     <td><span className={'tag-check-state '+(verificationClass}>{verification}</span></td>
      <td><button className="icon-button" aria-label={'Abrir '+row.name} onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><Glyph name="arrow" size={15}/></button></td>
     </tr>;
    })}</tbody></table></div>
    {!filtered.length&&<div className="metric-rec-empty">No hay recursos que coincidan con los filtros seleccionados.</div>}
    <div className="tag-pagination"><span>{filtered.length?'Mostrando '+(currentPage*pageSize+1)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' de '+filtered.length:'0 resultados'}</span><div><button className="secondary compact" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Anterior</button><span>Página {currentPage+1} de {pages}</span><button className="secondary compact" disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>Siguiente</button></div></div>
   </section>}
-  {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>}
+}
  </section>;
 }
