@@ -26,25 +26,29 @@ function RecommendationList({items,aiStatus,onOpen}:{items:Recommendation[];aiSt
 export function ResponsibilityMetricDetail({measurement,report,recommendations,aiStatus,onBack,onOpenUnit,onOpenRecommendation}:Props){
  const view=metricView(measurement,report);
  const [query,setQuery]=useState('');
- const [filter,setFilter]=useState('all');
+ const [tagFilter,setTagFilter]=useState('all');
+ const [typeFilter,setTypeFilter]=useState('all');
  const [page,setPage]=useState(0);
  const pageSize=8;
  const resources=useMemo(()=>new Map<string,Report['resources'][number]>(report.resources.map(r=>[r.resource_id,r] as const)),[report.resources]);
  const categories=useMemo(()=>['Con etiquetas','Sin etiquetas','Sin verificar','No aplica'].filter(c=>view.rows.some(r=>r.category===c)),[view.rows]);
- const filterOptions:Choice[]=[{value:'all',label:'Todos los recursos',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
+ const filterOptions:Choice[]=[{value:'all',label:'Todos',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
+ const resourceTypes=useMemo(()=>[...new Set(view.rows.map(row=>resources.get(row.ref??'')?.type??'unknown'))].sort((a,b)=>(TYPES[a]??'No identificado').localeCompare(TYPES[b]??'No identificado','es')),[view.rows,resources]);
+ const typeOptions:Choice[]=[{value:'all',label:'Todos los tipos',icon:'layers'},...resourceTypes.map(type=>({value:type,label:TYPES[type]??(type==='unknown'?'No identificado':type),icon:type==='knowledge_base'?'database':type.includes('bucket')?'folder':type==='vector_index'?'layers':'file'}))];
  const filtered=view.rows.filter(row=>{
   const resource=resources.get(row.ref??'');
   const keys=Array.isArray(row.unit.facts.custom_tag_keys)?row.unit.facts.custom_tag_keys.join(' '):'';
   const haystack=[row.name,resource?.type??'',resource?.region??'',keys,row.ref??''].join(' ').toLocaleLowerCase('es');
-  return (filter==='all'||row.category===filter)&&haystack.includes(query.toLocaleLowerCase('es'));
+  return (tagFilter==='all'||row.category===tagFilter)&&(typeFilter==='all'||(resource?.type??'unknown')===typeFilter)&&haystack.includes(query.toLocaleLowerCase('es'));
  });
  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
  const currentPage=Math.min(page,pages-1);
  const pageRows=filtered.slice(currentPage*pageSize,currentPage*pageSize+pageSize);
- useEffect(()=>setPage(0),[query,filter]);
+ useEffect(()=>setPage(0),[query,tagFilter,typeFilter]);
  const segments=view.segments??[];
  const segmentTotal=segments.reduce((sum,s)=>sum+s.value,0);
  const chartAvailable=segments.length>0&&segmentTotal>0;
+ const summaryItems=view.stats.slice(0,2);
  const unavailable=measurement.status==='NOT_MEASURED'||measurement.status==='NOT_APPLICABLE';
  return <section className="responsibility-detail" style={{'--metric-accent':'#7951bd'} as React.CSSProperties}>
   <nav className="detail-breadcrumb" aria-label="Ruta de navegación">
