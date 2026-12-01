@@ -24,6 +24,7 @@ export function unitDescribesResource(m:Measurement,u:Unit,id:string):boolean{
  if(!id)return false;
  if(m.measurement_id==='CUM-02')return array(u.facts.locations).some(x=>x?.resource_ref===id);
  if(m.measurement_id==='VIS-04-M01')return u.facts.kb_ref===id||u.facts.source_ref===id;
+ if(m.measurement_id==='CAL-08')return [u.facts.resource_ref,u.facts.kb_ref,u.facts.storage_ref,u.facts.index_ref].some(x=>x===id)||u.scope_refs.length===1&&u.scope_refs[0]===id;
  if(m.measurement_id==='SEG-07'&&Array.isArray(u.facts.event_coverage))return u.facts.event_coverage.some((x:any)=>x?.resource_ref===id);
  // A unit mentioning several resources is not automatically evidence about every resource.
  return reference(u)===id;

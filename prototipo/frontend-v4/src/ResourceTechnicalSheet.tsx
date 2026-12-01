@@ -1,9 +1,9 @@
 import React from 'react';
-import {CATALOG,STATES,TYPES,fmt,label,type Measurement,type Unit,type Report,type Recommendation,type Scan} from './model.ts';
+import {CATALOG,PILLARS,STATES,TYPES,fmt,label,type Measurement,type Unit,type Report,type Recommendation,type Scan} from './model.ts';
 import {Glyph,pillarColors} from './ui.tsx';
-import {ContextualTechnicalResult,unitDescribesResource} from './TechnicalResults.tsx';
+import {ContextualTechnicalResult,unitDescribesResource,unitResult} from './TechnicalResults.tsx';
 
-type Props={report:Report;resourceId:string;context?:{measurement:Measurement;unit:Unit};preferredMeasurement?:string;recommendations:Recommendation[];aiStatus:Scan['aiStatus']};
+type Props={report:Report;resourceId:string;context?:{measurement:Measurement;unit:Unit};preferredMeasurement?:string;showResourceResults?:boolean;recommendations:Recommendation[];aiStatus:Scan['aiStatus']};
 const resourceService:Record<string,string>={knowledge_base:'Amazon Bedrock',agent:'Amazon Bedrock',runtime:'Amazon Bedrock AgentCore',gateway:'Amazon Bedrock AgentCore',s3_bucket:'Amazon S3',vector_bucket:'Amazon S3 Vectors',aoss_collection:'Amazon OpenSearch Serverless',kms_key:'AWS KMS',iam_role:'AWS IAM',trail:'AWS CloudTrail',log_group:'Amazon CloudWatch Logs',backup_vault:'AWS Backup'};
 const iconFor=(type?:string)=>type==='knowledge_base'?'database':type?.includes('bucket')?'folder':type==='iam_role'?'shield':type==='agent'||type==='runtime'?'bot':type==='vector_index'||type==='aoss_collection'?'layers':'file';
 const knownText=(v:unknown)=>typeof v==='string'&&v.trim()?v:null;
@@ -23,7 +23,7 @@ function TagResult({unit}:{unit:Unit}){
   <small className="sheet-muted">Las etiquetas registradas no acreditan por sí solas la identidad del responsable. Se muestran las claves disponibles en el diagnóstico, no valores supuestos.</small>
  </div>
 }
-export function ResourceTechnicalSheet({report,resourceId,context:initialContext,preferredMeasurement,recommendations,aiStatus}:Props){
+export function ResourceTechnicalSheet({report,resourceId,context:initialContext,preferredMeasurement,showResourceResults=false,recommendations,aiStatus}:Props){
  const resource=report.resources.find(r=>r.resource_id===resourceId);
  const type=resource?.type??'',service=knownText(resource?.service)??resourceService[type]??null;
  const candidates=report.measurements.flatMap(measurement=>measurement.units.filter(unit=>unitDescribesResource(measurement,unit,resourceId)).map(unit=>({measurement,unit})));
@@ -32,7 +32,7 @@ export function ResourceTechnicalSheet({report,resourceId,context:initialContext
  const context=initialContext??(preferred.length===1?preferred[0]:undefined);
  const cat=context?CATALOG.find(c=>c[0]===context.measurement.measurement_id):undefined;
  const color=cat?pillarColors[cat[1]]:'#64788e';
- const evidenceRefs=new Set([...(resource?.evidence_refs??[]),...(context?.unit.evidence_refs??preferred.flatMap(x=>x.unit.evidence_refs??[]))]);
+ const evidenceRefs=new Set([...(resource?.evidence_refs??[]),...(context?.unit.evidence_refs??(showResourceResults?candidates:preferred).flatMap(x=>x.unit.evidence_refs??[]))]);
  const evidence=report.evidence.filter(e=>typeof e.evidence_id==='string'&&evidenceRefs.has(e.evidence_id));
  const recs=recommendations.filter(r=>{
   const explicit=r.resource_refs.includes(resourceId);
@@ -55,6 +55,31 @@ export function ResourceTechnicalSheet({report,resourceId,context:initialContext
    <div className="sheet-result-header"><div><Glyph name={context.measurement.measurement_id==='RES-01-M01'?'tag':cat?.[1]===2?'quality':cat?.[1]===3?'shield':cat?.[1]===4?'privacy':'file'} size={19}/><b>{contextTitle}</b></div><span className={'status '+context.unit.status}><i/>{STATES[context.unit.status]}</span></div>
    {context.measurement.measurement_id==='RES-01-M01'?<TagResult unit={context.unit}/>:<ContextualTechnicalResult measurement={context.measurement} unit={context.unit} report={report} resourceId={resourceId}/>}
   </div></section>}
+  {showResourceResults&&!initialContext&&<section className="sheet-section sheet-resource-results">
+   <div className="sheet-section-heading"><h3>Resultados individuales</h3><small>{new Set(candidates.map(x=>x.measurement.measurement_id)).size} mediciones</small></div>
+   <p className="sheet-muted">Evidencia atribuible a este recurso. Los estados indican disponibilidad de información, no cumplimiento.</p>
+   {!candidates.length?<div className="sheet-empty">No hay mediciones individuales identificadas para este recurso.</div>:PILLARS.map((pillar,i)=>{
+    const items=candidates.filter(x=>CATALOG.find(c=>c[0]===x.measurement.measurement_id)?.[1]===i);
+    if(!items.length)return null;
+    return <div className="sheet-pillar-results" key={pillar} style={{'--sheet-accent':pillarColors[i]} as React.CSSProperties}>
+     <h4><span/>{pillar}</h4>
+     {items.map(({measurement,unit})=>{
+      const cat=CATALOG.find(c=>c[0]===measurement.measurement_id);
+      const isTag=measurement.measurement_id==='RES-01-M01';
+      const available=unit.status!=='NOT_MEASURED'&&unit.status!=='NOT_APPLICABLE';
+      const result=isTag?null:unitResult(measurement,unit,report,resourceId);
+      const lead=isTag?(available&&unit.facts.tags_read===true?countValue(unit.facts.custom_tag_count):null):result?.lead;
+      const notes=[...new Set([...(unit.reason_codes??[]),...(unit.limitations??[])])];
+      return <details className="sheet-individual-result" key={measurement.measurement_id+'-'+unit.unit_id}>
+       <summary><span className="sheet-individual-copy"><b>{cat?.[2]??measurement.title}</b><small>{isTag?(lead===null?'Etiquetado no verificable':fmt(lead)+' etiquetas personalizadas'):result?.label??'Resultado observado'}{!isTag&&lead!==undefined&&lead!==null?' · '+fmt(lead):''}</small>{notes.length>0&&<small className="sheet-individual-observations">{notes.length} {notes.length===1?'observación registrada':'observaciones registradas'}</small>}</span><span className={'status '+unit.status}><i/>{STATES[unit.status]}</span><Glyph name="chevron" size={14}/></summary>
+       {isTag?<TagResult unit={unit}/>:<ContextualTechnicalResult measurement={measurement} unit={unit} report={report} resourceId={resourceId}/>}
+       {notes.length>0&&<div className="sheet-unit-notes"><b>Observaciones y limitaciones de la unidad</b>{notes.map((n,j)=><p key={j}>{n}</p>)}</div>}
+       <div className="sheet-unit-original"><EvidenceDisclosure title="Evidencia original de esta unidad" data={unit.facts}/>{Boolean(unit.indicators?.length)&&<EvidenceDisclosure title="Indicadores originales" data={unit.indicators}/>}</div>
+      </details>
+     })}
+    </div>
+   })}
+  </section>}
   <section className="sheet-section"><h3>Recomendaciones del recurso</h3>
    {recs.length?<div className="sheet-recs">{recs.map(r=><div key={r.id} className="sheet-rec sheet-rec-static"><span className="sheet-rec-icon"><Glyph name={r.origin==='ai'?'spark':'info'} size={19}/></span><span><small className={'priority '+r.priority}>{({high:'Alta',medium:'Media',low:'Baja'})[r.priority]} · {r.origin==='ai'?'IA':'Ilustrativa'}</small><b>{r.action}</b><small>{r.finding}</small><small className="sheet-rec-reason">{r.reason}</small></span></div>)}</div>:<div className="sheet-empty">{aiStatus==='disabled'?'No se activó la generación de recomendaciones.':aiStatus==='pending'?'Generación de recomendaciones pendiente.':aiStatus==='error'?'No se completó la generación de recomendaciones.':'No hay recomendaciones específicas registradas para este recurso y contexto.'}</div>}
   </section>
