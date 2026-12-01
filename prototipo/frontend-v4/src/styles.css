@@ -417,3 +417,21 @@ button.tag-composition-category:focus-visible{outline:2px solid var(--tone);outl
 .sheet-raw summary{font-size:12px;color:#0964b8;cursor:pointer}
 .sheet-raw pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:white;padding:10px;border:1px solid #e0e7ef}
 @media(max-width:450px){.drawer-body:has(.technical-sheet){padding:16px}.sheet-identity h2{font-size:21px}.sheet-field-grid{gap:10px}.sheet-certainty{font-size:9px}.sheet-result-header{flex-wrap:wrap}}
+
+
+/* v4.8 — contextual technical results shared by every resource entry point. */
+.sheet-context-selector{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sheet-context-selector label{font-size:13px;color:#344d67;font-weight:650}
+.sheet-context-selector .choice-trigger{border-radius:999px;min-height:37px;padding-inline:13px}
+.sheet-context-selector .choice-menu{max-width:100%;z-index:4}
+.sheet-result-lead>div{flex:1;min-width:0}
+.sheet-result-number{max-width:48%;height:auto;min-height:58px;line-height:1.2;text-align:center;font-size:23px;overflow-wrap:anywhere;padding:9px 12px}
+.sheet-result-symbol{width:58px;flex:none}
+.sheet-data-section{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sheet-data-section h4{font-size:12px;color:#344d67;font-weight:650}
+.sheet-table-scroll{overflow-x:auto;border:1px solid #c5d2df;border-radius:4px}
+.sheet-data-table{width:100%;min-width:260px;table-layout:auto;border-collapse:collapse;font-size:12px}
+.sheet-data-table th{background:#edf2f7;color:#344d67;font-size:11px;text-transform:none;letter-spacing:0;text-align:left;padding:9px 10px;white-space:normal;border-bottom:1px solid #b8c7d5}
+.sheet-data-table td{padding:9px 10px;color:#344d67;border-bottom:1px solid #dde5ed;overflow-wrap:anywhere;max-width:200px}
+.sheet-data-table tr:last-child td{border-bottom:0}
+.sheet-data-table tbody tr:hover{background:#f4f7fb}
