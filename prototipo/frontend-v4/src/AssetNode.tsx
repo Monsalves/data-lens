@@ -20,9 +20,10 @@ const kinds:Record<string,{kind:string;color:string;bg:string}> = {
 };
 const fallback={kind:'generic',color:'#647b95',bg:'#edf2f7'};
 export function assetPalette(type:string){return kinds[type]??fallback}
-const trunc=(v:string,n:number)=>v.length>n?v.slice(0,n-1)+'…':v;
+const nameLines=(v:string)=>{const chars=Array.from(v);if(chars.length<=24)return [v];const first=chars.slice(0,24).join(''),split=first.lastIndexOf(' ');const at=split>=12?split:24;const rest=chars.slice(at).join('').trimStart();return [chars.slice(0,at).join(''),Array.from(rest).length>24?Array.from(rest).slice(0,23).join('')+'…':rest]};
 export function AssetNode({resource,x,y,selected,dimmed,onSelect}:{resource:Resource;x:number;y:number;selected:boolean;dimmed:boolean;onSelect:()=>void}){
- const n=assetPalette(resource.type),name=resource.name??resource.resource_id;
+ const n=assetPalette(resource.type),name=resource.name?.trim()||resource.resource_id;
+ const lines=nameLines(name);
  return <g data-node="true" className="asset-shape-node" role="button" tabIndex={0} aria-label={name+' · '+(TYPES[resource.type]??resource.type)} aria-pressed={selected} onClick={onSelect} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect()}}} transform={'translate('+x+' '+y+')'} opacity={dimmed&&!selected?0.22:1}>
   <title>{name+' · '+(TYPES[resource.type]??resource.type)}</title>
   <rect x="0" y="0" width={ASSET_WIDTH} height={ASSET_HEIGHT} fill="transparent"/>
@@ -52,8 +53,7 @@ export function AssetNode({resource,x,y,selected,dimmed,onSelect}:{resource:Reso
     </>}
    </g>
   </g>
-  <text x={ASSET_CENTER_X} y="81" textAnchor="middle" fontSize="12" fontWeight="650" fill="#243b53" paintOrder="stroke" stroke="#f5f8fd" strokeWidth="3" strokeLinejoin="round">{trunc(name,24)}</text>
-  <text x={ASSET_CENTER_X} y="95" textAnchor="middle" fontSize="10" fill="#61758c" paintOrder="stroke" stroke="#f5f8fd" strokeWidth="3">{trunc(TYPES[resource.type]??resource.type,27)}</text>
+  <text x={ASSET_CENTER_X} y={lines.length===1?85:80} textAnchor="middle" fontSize="12" fontWeight="650" fill="#243b53" paintOrder="stroke" stroke="#f5f8fd" strokeWidth="3" strokeLinejoin="round">{lines.map((line,i)=><tspan key={i} x={ASSET_CENTER_X} dy={i===0?0:15}>{line}</tspan>)}</text>
  </g>
 }
 export function assetEdgePath(a:{x:number;y:number},b:{x:number;y:number}){
