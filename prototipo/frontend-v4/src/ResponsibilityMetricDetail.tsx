@@ -29,7 +29,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const [filter,setFilter]=useState('all');
  const [page,setPage]=useState(0);
  const pageSize=8;
- const resources=useMemo(()=>new Map(report.resources.map(r=>[r.resource_id,r])),[report.resources]);
+ const resources=useMemo(()=>new Map<string,Report['resources'][number]>(report.resources.map(r=>[r.resource_id,r] as const)),[report.resources]);
  const categories=useMemo(()=>['Con etiquetas','Sin etiquetas','Sin verificar','No aplica'].filter(c=>view.rows.some(r=>r.category===c)),[view.rows]);
  const filterOptions:Choice[]=[{value:'all',label:'Todos los recursos',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
  const filtered=view.rows.filter(row=>{
@@ -81,7 +81,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
     return <tr key={row.unit.unit_id} onClick={()=>onOpenUnit(measurement,row.unit,row.ref)}>
      <td><button className="tag-resource-name" onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><span className="tag-resource-icon"><Glyph name={resource?.type==='knowledge_base'?'database':resource?.type?.includes('bucket')?'folder':resource?.type==='vector_index'?'layers':'file'}/></span><span><b>{row.name}</b><small>{resource?.region??'Región no informada'}</small></span></button></td>
      <td><span className="tag-resource-type">{TYPES[resource?.type??'']??resource?.type??'No identificado'}</span></td>
-     <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{keys.length?keys.slice(0,3).map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} registradas</span>}{keys.length>3&&<small>+{keys.length-3}</small>}</div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
+     <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{keys.length?keys.slice(0,3).map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} registradas</span>}{keys.length>3&&<small>+{keys.length-3}</small>}<small className="tag-total-count">{fmt(tagCount)} en total</small></div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
      <td><span className={'tag-check-state '+(row.unit.status==='MEASURED'?'verified':row.unit.status==='PARTIALLY_MEASURED'?'partial':'unknown')}>{row.unit.status==='MEASURED'?'Verificado':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':STATES[row.unit.status]}</span></td>
      <td><button className="icon-button" aria-label={'Abrir '+row.name} onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><Glyph name="arrow" size={15}/></button></td>
     </tr>;
