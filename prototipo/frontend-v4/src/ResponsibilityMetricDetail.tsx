@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {type Measurement,type Report,type Recommendation,type Unit,type Scan,STATES,TYPES,fmt} from './model.ts';
 import {metricView} from './metrics.ts';
-import {MetricGlyph} from './MetricPreview.tsx';
+import {MetricGlyph,TagDistribution} from './MetricPreview.tsx';
 import {ChoiceSelect,Glyph,type Choice} from './ui.tsx';
 
 type Props={
@@ -31,8 +31,8 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const [page,setPage]=useState(0);
  const pageSize=8;
  const resources=useMemo(()=>new Map<string,Report['resources'][number]>(report.resources.map(r=>[r.resource_id,r] as const)),[report.resources]);
- const categories=useMemo(()=>['Con etiquetas','Sin etiquetas','Sin verificar','No aplica'].filter(c=>view.rows.some(r=>r.category===c)),[view.rows]);
- const filterOptions:Choice[]=[{value:'all',label:'Todos',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
+ const categories=useMemo(()=>['Con etiquetas','Sin etiquetas','Sin verificar','No aplica'].filter(c=>view.rows.some(r=>r.category===c)||view.segments?.some(s=>s.name===c)),[view.rows]);
+ const filterOptions:Choice[]=[{value:'all',label:'Todos los estados',icon:'layers'},...categories.map(c=>({value:c,label:categoryLabel[c]??c,icon:categoryIcon[c]??'layers'}))];
  const resourceTypes=useMemo(()=>[...new Set(view.rows.map(row=>resources.get(row.ref??'')?.type??'unknown'))].sort((a,b)=>(TYPES[a]??'No identificado').localeCompare(TYPES[b]??'No identificado','es')),[view.rows,resources]);
  const typeOptions:Choice[]=[{value:'all',label:'Todos los tipos',icon:'layers'},...resourceTypes.map(type=>({value:type,label:TYPES[type]??(type==='unknown'?'No identificado':type),icon:type==='knowledge_base'?'database':type.includes('bucket')?'folder':type==='vector_index'?'layers':'file'}))];
  const filtered=view.rows.filter(row=>{
@@ -45,23 +45,6 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const currentPage=Math.min(page,pages-1);
  const pageRows=filtered.slice(currentPage*pageSize,currentPage*pageSize+pageSize);
  useEffect(()=>setPage(0),[query,tagFilter,typeFilter]);
- const segments=view.segments??[];
- const segmentTotal=segments.reduce((sum,s)=>sum+s.value,0);
- const chartAvailable=segments.length>0&&segmentTotal>0;
- const summaryItems=view.stats.slice(0,2);
- const totalConsidered=summaryItems[0]?.value;
- const distributionComplete=typeof totalConsidered==='number'&&segmentTotal===totalConsidered;
- const percentageBase=distributionComplete?totalConsidered as number:segmentTotal;
- const selectedSegment=segments.find(s=>s.name===tagFilter)??segments.find(s=>s.name==='Con etiquetas')??segments[0];
- const hasSelectedSegment=segments.some(s=>s.name===tagFilter);
- const selectedPercent=selectedSegment&&percentageBase>0?Math.round(selectedSegment.value/percentageBase*100):null;
- let chartOffset=0;
- const chartArcs=segments.map(segment=>{
-  const share=segmentTotal>0?segment.value/segmentTotal*100:0;
-  const arc={...segment,share,offset:chartOffset};
-  chartOffset+=share;
-  return arc;
- });
  const unavailable=measurement.status==='NOT_MEASURED'||measurement.status==='NOT_APPLICABLE';
  return <section className="responsibility-detail" style={{'--metric-accent':'#7951bd'} as React.CSSProperties}>
   <nav className="detail-breadcrumb" aria-label="Ruta de navegación">
@@ -76,42 +59,16 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
    <span className={'status '+measurement.status}><i/>{STATES[measurement.status]}</span>
   </header>
   {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>}
-  {!unavailable&&<section className="tag-distribution-section">
-   <div className="detail-section-heading">
-    <div><h2>Distribución del etiquetado</h2><p><b>{fmt(summaryItems[0]?.value)}</b> recursos considerados <span>·</span> <b>{fmt(summaryItems[1]?.value)}</b> verificados</p></div>
-   </div>
-   {chartAvailable&&selectedSegment?<div className="tag-distribution-layout">
-    <div className="tag-detail-donut">
-     <svg viewBox="0 0 230 230" role="img" aria-label={'Distribución del etiquetado: '+segments.map(segment=>segment.name+' '+fmt(segment.value)).join(', ')}>
-      <circle cx="115" cy="115" r="87" pathLength="100" stroke="#edf1f5" strokeWidth="25" fill="none"/>
-      {chartArcs.map(segment=><circle key={segment.name} cx="115" cy="115" r="87" pathLength="100" stroke={segment.color} strokeWidth="25" strokeLinecap="round" fill="none" strokeDasharray={Math.max(0,segment.share-.7)+' 100'} strokeDashoffset={-segment.offset} opacity={tagFilter==='all'||!hasSelectedSegment||tagFilter===segment.name?1:.2} transform="rotate(-90 115 115)"/>)}
-      <text x="115" y="108" textAnchor="middle" fill="#243b53" fontSize="35" fontWeight="700">{selectedPercent===null?'—':selectedPercent+'%'}</text>
-      <text x="115" y="132" textAnchor="middle" fill="#62758a" fontSize="12">{selectedSegment.name}</text>
-      <text x="115" y="151" textAnchor="middle" fill="#8290a6" fontSize="10">{fmt(selectedSegment.value)} recursos</text>
-     </svg>
-    </div>
-    <div className="tag-distribution-pills">
-     {segments.map(segment=>{
-      const percent=percentageBase>0?Math.round(segment.value/percentageBase*100):null;
-      const icon=segment.name==='Con etiquetas'?'tag':segment.name==='Sin etiquetas'?'minus':'info';
-      const tone=segment.name==='Con etiquetas'?'blue':segment.name==='Sin etiquetas'?'slate':'amber';
-      const active=tagFilter===segment.name;
-      return <button type="button" className={'tag-category-pill '+tone+(active?' active':'')} key={segment.name} onClick={()=>setTagFilter(active?'all':segment.name)} aria-pressed={active}>
-       <span className="tag-category-icon"><Glyph name={icon} size={17}/></span>
-       <span className="tag-category-copy"><b>{segment.name}</b><small>{percent===null?'Conteo observado':percent+'% del total considerado'}</small></span>
-       <strong>{fmt(segment.value)}</strong>
-      </button>;
-     })}
-    </div>
-   </div>:<div className="metric-rec-empty">No hay datos suficientes para construir una distribución sin estimar valores.</div>}
-   <div className="tag-distribution-footer"><span>{tagFilter==='all'?'Selecciona una categoría para filtrar los recursos de la tabla.':'La tabla está filtrada por '+tagFilter+'.'}</span>{tagFilter!=='all'&&<button type="button" onClick={()=>setTagFilter('all')}>Mostrar todos</button>}</div>
+  {!unavailable&&<section className="tag-distribution-section compact-tag-distribution">
+   <div className="compact-tag-heading"><h2>Distribución del etiquetado</h2><p>Selecciona una categoría para filtrar la tabla.</p>{tagFilter!=='all'&&<button type="button" className="link" onClick={()=>setTagFilter('all')}>Mostrar todos los recursos</button>}</div>
+   <TagDistribution view={view} variant="detail" selected={tagFilter} onSelect={setTagFilter}/>
   </section>}
   {unavailable?<section className="panel detail-unavailable"><h2>Esta medición no dispone de resultados verificables</h2><p>{measurement.reason_codes?.join(' · ')||'No se dispone de evidencia suficiente para esta medición.'}</p>{measurement.limitations?.length>0&&<ul>{measurement.limitations.map((x,i)=><li key={i}>{x}</li>)}</ul>}</section>:<section className="tag-resource-section">
-   <div className="detail-section-heading resource-heading"><div><h2>Recursos evaluados</h2><p>{filtered.length} de {view.rows.length} recursos · selecciona uno para consultar su evidencia.</p></div></div>
+   <div className="detail-section-heading resource-heading"><div><h2>Recursos evaluados <span className="tag-table-count">({fmt(filtered.length)})</span></h2><p>{filtered.length} de {view.rows.length} recursos · selecciona el nombre para consultar su evidencia.</p></div></div>
    <div className="tag-table-tools">
-    <label className="search"><Glyph name="search" size={15}/><input aria-label="Buscar recursos" placeholder="Buscar por nombre, tipo o etiqueta…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-    <div className="tag-filter"><ChoiceSelect label="Etiquetado" value={tagFilter} onChange={setTagFilter} options={filterOptions}/></div>
-    <div className="tag-filter"><ChoiceSelect label="Tipo de recurso" value={typeFilter} onChange={setTypeFilter} options={typeOptions}/></div>
+    <label className="search tag-search"><Glyph name="search" size={15}/><input aria-label="Buscar recursos" placeholder="Buscar por nombre, tipo o etiqueta…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    <div className="tag-filter"><span className="tag-filter-caption">Etiquetado</span><ChoiceSelect label="Etiquetado" value={tagFilter} onChange={setTagFilter} options={filterOptions}/></div>
+    <div className="tag-filter"><span className="tag-filter-caption">Tipo de recurso</span><ChoiceSelect label="Tipo de recurso" value={typeFilter} onChange={setTypeFilter} options={typeOptions}/></div>
    </div>
    <div className="tag-table-scroll"><table className="tag-table"><thead><tr><th>Recurso</th><th>Tipo</th><th>Etiquetas personalizadas</th><th>Verificación</th><th aria-label="Abrir detalle"/></tr></thead><tbody>{pageRows.map(row=>{
     const resource=resources.get(row.ref??'');
