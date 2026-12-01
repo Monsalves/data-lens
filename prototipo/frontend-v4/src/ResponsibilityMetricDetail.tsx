@@ -38,7 +38,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
  const filtered=view.rows.filter(row=>{
   const resource=resources.get(row.ref??'');
   const keys=Array.isArray(row.unit.facts.custom_tag_keys)?row.unit.facts.custom_tag_keys.join(' '):'';
-  const haystack=[row.name,resource?.type??'',resource?.region??'',keys,row.ref??''].join(' ').toLocaleLowerCase('es');
+  const haystack=[row.name,TYPES[resource?.type??'']??resource?.type??'',resource?.region??'',keys,row.ref??''].join(' ').toLocaleLowerCase('es');
   return (tagFilter==='all'||row.category===tagFilter)&&(typeFilter==='all'||(resource?.type??'unknown')===typeFilter)&&haystack.includes(query.toLocaleLowerCase('es'));
  });
  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
@@ -95,7 +95,7 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
      <td><button className="tag-resource-name" onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><span className="tag-resource-icon"><Glyph name={resource?.type==='knowledge_base'?'database':resource?.type?.includes('bucket')?'folder':resource?.type==='vector_index'?'layers':'file'}/></span><span><b>{row.name}</b><small>{resource?.region??'Región no informada'}</small></span></button></td>
      <td><span className="tag-resource-type">{TYPES[resource?.type??'']??resource?.type??'No identificado'}</span></td>
      <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{visibleKeys.length?visibleKeys.map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} etiquetas</span>}{extraTags>0&&<small>+{extraTags}</small>}</div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
-     <td><span className={'tag-check-state '+(verificationClass}>{verification}</span></td>
+     <td><span className={'tag-check-state '+verificationClass}>{verification}</span></td>
      <td><button className="icon-button" aria-label={'Abrir '+row.name} onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><Glyph name="arrow" size={15}/></button></td>
     </tr>;
    })}</tbody></table></div>
