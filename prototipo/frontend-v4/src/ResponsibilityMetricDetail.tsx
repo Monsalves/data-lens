@@ -83,18 +83,19 @@ export function ResponsibilityMetricDetail({measurement,report,recommendations,a
     const tagCount=row.unit.facts.custom_tag_count;
     const category=row.category??'Sin verificar';
     const isVerified=row.unit.facts.tags_read===true;
+    const visibleKeys=keys.slice(0,3);
+    const extraTags=Math.max(0,(typeof tagCount==='number'?tagCount:keys.length)-visibleKeys.length);
     return <tr key={row.unit.unit_id} onClick={()=>onOpenUnit(measurement,row.unit,row.ref)}>
      <td><button className="tag-resource-name" onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><span className="tag-resource-icon"><Glyph name={resource?.type==='knowledge_base'?'database':resource?.type?.includes('bucket')?'folder':resource?.type==='vector_index'?'layers':'file'}/></span><span><b>{row.name}</b><small>{resource?.region??'Región no informada'}</small></span></button></td>
      <td><span className="tag-resource-type">{TYPES[resource?.type??'']??resource?.type??'No identificado'}</span></td>
-     <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{keys.length?keys.slice(0,3).map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} registradas</span>}{keys.length>3&&<small>+{keys.length-3}</small>}<small className="tag-total-count">{fmt(tagCount)} en total</small></div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
-     <td><span className={'tag-check-state '+(row.unit.status==='MEASURED'?'verified':row.unit.status==='PARTIALLY_MEASURED'?'partial':'unknown')}>{row.unit.status==='MEASURED'?'Verificado':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':STATES[row.unit.status]}</span></td>
+     <td>{category==='No aplica'?<span className="tag-unknown">No aplica</span>:isVerified?(category==='Con etiquetas'?<div className="tag-chips">{visibleKeys.length?visibleKeys.map((key:string)=><span key={key}>{key}</span>):<span>{fmt(tagCount)} etiquetas</span>}{extraTags>0&&<small>+{extraTags}</small>}</div>:<span className="tag-none">Sin etiquetas</span>):<span className="tag-unknown">No verificadas</span>}</td>
+     <td><span className={'tag-check-state '+(row.unit.status==='MEASURED'?'verified':row.unit.status==='PARTIALLY_MEASURED'?'partial':row.unit.status==='NOT_APPLICABLE'?'not-applicable':'not-measured')}>{row.unit.status==='MEASURED'?'Verificado':row.unit.status==='PARTIALLY_MEASURED'?'Parcial':row.unit.status==='NOT_APPLICABLE'?'No aplica':'No medido'}</span></td>
      <td><button className="icon-button" aria-label={'Abrir '+row.name} onClick={e=>{e.stopPropagation();onOpenUnit(measurement,row.unit,row.ref)}}><Glyph name="arrow" size={15}/></button></td>
     </tr>;
    })}</tbody></table></div>
    {!filtered.length&&<div className="metric-rec-empty">No hay recursos que coincidan con los filtros seleccionados.</div>}
    <div className="tag-pagination"><span>{filtered.length?'Mostrando '+(currentPage*pageSize+1)+'–'+Math.min((currentPage+1)*pageSize,filtered.length)+' de '+filtered.length:'0 resultados'}</span><div><button className="secondary compact" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Anterior</button><span>Página {currentPage+1} de {pages}</span><button className="secondary compact" disabled={currentPage>=pages-1} onClick={()=>setPage(currentPage+1)}>Siguiente</button></div></div>
   </section>}
-  {view.note&&<aside className="metric-method-note"><Glyph name="info" size={16}/><p>{view.note}</p></aside>}
-  <section className="metric-recommendations-section"><div className="detail-section-heading"><div><h2>Recomendaciones de esta medición</h2><p>Acciones relacionadas con el etiquetado de recursos, no con el pilar completo.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>
+  {!unavailable&&<section className="metric-recommendations-section tag-recommendations-top"><div className="detail-section-heading"><div><h2>Recomendaciones</h2><p>Acciones asociadas a esta medición.</p></div><span className="ai-marker"><Glyph name="spark" size={14}/> IA</span></div><RecommendationList items={recommendations} aiStatus={aiStatus} onOpen={onOpenRecommendation}/></section>}
  </section>;
 }
