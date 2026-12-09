@@ -68,15 +68,17 @@ Para comparar las alternativas se utiliza un mismo caso ilustrativo: una tienda 
 
 Representan la información en tablas. Cada fila representa un registro, cada columna describe una propiedad y una clave primaria identifica un registro. Una clave foránea puede relacionar una tabla con otra. SQL permite consultar y combinar información mediante operaciones como un JOIN. El motor decide cómo ejecutar estas consultas y administrar índices, transacciones y concurrencia.
 
-| Clientes | | |
-| --- | --- | --- |
+**Tabla Clientes**
+
 | ID cliente | Nombre | Ciudad |
+| --- | --- | --- |
 | C01 | Ana | Temuco |
 | C02 | Diego | Villarrica |
 
-| Pedidos | | |
-| --- | --- | --- |
+**Tabla Pedidos**
+
 | ID pedido | ID cliente | Total |
+| --- | --- | --- |
 | P101 | C01 | 35.000 CLP |
 | P102 | C01 | 12.000 CLP |
 | P103 | C02 | 20.000 CLP |

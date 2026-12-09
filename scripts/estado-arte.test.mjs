@@ -25,6 +25,6 @@ test('PDF uses the full document and the chapter layout does not use the prototy
 
 test('Expanded foundations include explanations and explicit trade-offs',()=>{
  for(const topic of ['Cómo funcionan los principales modelos','Comparación de motores y tecnologías concretas','Índices, particiones, réplicas y respaldos','Plano de administración y plano de datos','Ejemplo de transformación de datos'])assert.ok(md.includes(topic),topic);
- for(const name of ['PostgreSQL','MySQL','MariaDB','Microsoft SQL Server','Oracle Database','IBM Db2','MongoDB','Cassandra','ClickHouse','pgvector'])assert.ok(md.includes('**'+name+'**')||md.includes('**'+name+' /'));
+ for(const name of ['PostgreSQL','MySQL','MariaDB','Microsoft SQL Server','Oracle Database','IBM Db2','MongoDB','Apache Cassandra','ClickHouse','pgvector'])assert.ok(md.includes('**'+name+'**')||md.includes('**'+name+' /'));
  assert.match(md,/^46\. AWS\./m);
 });
