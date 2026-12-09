@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="790" viewBox="0 0 1180 790" font-family="Arial,Helvetica,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#376EAB"/></marker></defs>
+<rect width="1180" height="790" fill="#FFFFFF"/>
+<g transform="translate(0,-55)">
+<line x1="460" y1="160" x2="460" y2="210" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="460" y1="300" x2="460" y2="350" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="460" y1="440" x2="460" y2="490" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="460" y1="586" x2="460" y2="652" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="825" y1="538.88" x2="692.5" y2="539" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="825" y1="650" x2="638.6" y2="699" stroke="#376EAB" stroke-width="2" marker-end="url(#arrow)"/>
+<polygon points="40,70 880,70 821.2,160 98.80000000000001,160" fill="#E3EDF7"/>
+<text x="460" y="111" font-size="21" font-weight="bold" fill="#17324D" text-anchor="middle">Buenas prácticas y marcos de referencia</text>
+<text x="460" y="135" font-size="16" font-weight="normal" fill="#17324D" text-anchor="middle">20 áreas RAG y 10 aspectos de soberanía digital</text>
+<polygon points="100,212 820,212 769.6,300 150.4,300" fill="#C8DDF0"/>
+<text x="460" y="252" font-size="21" font-weight="bold" fill="#17324D" text-anchor="middle">33 controles conceptuales</text>
+<text x="460" y="276" font-size="16" font-weight="normal" fill="#17324D" text-anchor="middle">Marco general de evaluación</text>
+<polygon points="160,352 760,352 718,440 202,440" fill="#9DC2E4"/>
+<text x="460" y="392" font-size="21" font-weight="bold" fill="#17324D" text-anchor="middle">30 mediciones técnicas iniciales</text>
+<text x="460" y="416" font-size="16" font-weight="normal" fill="#17324D" text-anchor="middle">Alcance RAG en AWS · evidencia observable · solo lectura</text>
+<polygon points="210,492 710,492 675,586 245,586" fill="#3978B3"/>
+<text x="460" y="535" font-size="21" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Depuración técnica</text>
+<text x="460" y="559" font-size="16" font-weight="normal" fill="#FFFFFF" text-anchor="middle">7 conservadas · 21 agrupadas en 9 · 2 retiradas</text>
+<polygon points="270,654 650,654 627.2,744 292.8,744" fill="#164D80"/>
+<text x="460" y="695" font-size="20" font-weight="bold" fill="#FFFFFF" text-anchor="middle">18 grupos de indicadores técnicos</text>
+<text x="460" y="719" font-size="16" font-weight="normal" fill="#FFFFFF" text-anchor="middle">Catálogo técnico · 5 ámbitos</text>
+<text x="480" y="192" font-size="14" font-weight="bold" fill="#183B56" text-anchor="start">Derivación conceptual</text>
+<text x="480" y="332" font-size="14" font-weight="bold" fill="#183B56" text-anchor="start">Operacionalización</text>
+<text x="480" y="472" font-size="14" font-weight="bold" fill="#183B56" text-anchor="start">Depuración y consolidación</text>
+<rect x="825" y="460" width="320" height="136" rx="8" fill="#F0F5FA" stroke="#719ECC" stroke-width="1.2"/>
+<text x="985" y="486" font-size="16" font-weight="bold" fill="#183B56" text-anchor="middle">14 observaciones complementarias</text>
+<text x="985" y="508" font-size="14" font-weight="normal" fill="#183B56" text-anchor="middle">11 integradas en mediciones</text>
+<text x="985" y="527" font-size="14" font-weight="normal" fill="#183B56" text-anchor="middle">1 convertida en medición</text>
+<text x="985" y="546" font-size="14" font-weight="normal" fill="#183B56" text-anchor="middle">2 enriquecimientos históricos</text>
+<text x="985" y="565" font-size="14" font-weight="normal" fill="#183B56" text-anchor="middle">(retirados en la revisión IAM)</text>
+<rect x="825" y="615" width="320" height="70" rx="8" fill="#F0F5FA" stroke="#719ECC" stroke-width="1.2"/>
+<text x="985" y="642" font-size="16" font-weight="bold" fill="#183B56" text-anchor="middle">1 nueva medición</text>
+<text x="985" y="663" font-size="14" font-weight="normal" fill="#183B56" text-anchor="middle">Salud del índice vectorial</text>
+<text x="480" y="612" font-size="13" font-weight="bold" fill="#183B56" text-anchor="start">7 + 9 + 1 nueva + 1 desde</text>
+<text x="480" y="630" font-size="13" font-weight="bold" fill="#183B56" text-anchor="start">observaciones = 18</text>
+<text x="590" y="785" font-size="15" font-weight="normal" fill="#183B56" text-anchor="middle">Responsabilidad (1) · Visibilidad (4) · Calidad (4) · Seguridad (6) · Cumplimiento y privacidad (3)</text>
+<text x="590" y="807" font-size="15" font-weight="bold" fill="#183B56" text-anchor="middle">Soberanía digital transversal</text>
+</g></svg>

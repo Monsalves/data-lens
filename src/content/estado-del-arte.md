@@ -1,7 +1,7 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.4"
+version: "0.4.1"
 date: "2026-12-09"
 ---
 
@@ -506,13 +506,15 @@ Data Lens propone apoyar el diagnóstico técnico de la capa de datos de solucio
 
 ### 9.1. Derivación de las mediciones
 
-![Figura 5. Relación entre riesgos, buenas prácticas, indicadores y diagnóstico](/data-lens/estado-del-arte/figuras/derivacion-mediciones.svg)
+#### Del marco de referencia al catálogo técnico
 
-*Figura 5. Relación entre riesgos, buenas prácticas, indicadores y diagnóstico. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/derivacion-mediciones.drawio).
+Los marcos y las buenas prácticas orientan qué aspectos deberían considerarse, pero no siempre definen cómo medirlos. Data Lens transforma esas orientaciones en indicadores técnicos observables, dentro del alcance RAG en AWS y con permisos de solo lectura. La investigación identificó 20 áreas de interés en RAG y 10 aspectos de soberanía digital; a partir de ellos se formularon 33 controles conceptuales.
 
+![Figura 5. Derivación y depuración de los indicadores técnicos](/data-lens/estado-del-arte/figuras/f02-embudo-indicadores-v1.0.svg)
 
+*Figura 5. Derivación y depuración de los indicadores técnicos. Elaboración propia; reutilizada del diseño del proyecto de título.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f02-embudo-indicadores-v1.0.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f02-embudo-indicadores-v1.0.drawio).
 
-El proceso parte de los riesgos y necesidades descritos en la investigación, utiliza los marcos como referencia y selecciona indicadores que puedan vincularse a evidencia disponible por servicios. El catálogo de diseño contiene 18 mediciones agrupadas en cinco pilares; dos observaciones adicionales pueden enriquecer el contexto y no deben contarse como mediciones nuevas.
+Se definieron inicialmente 30 mediciones técnicas y 14 observaciones complementarias. De las 30 mediciones, siete se conservaron, 21 se agruparon en nueve conjuntos y dos se retiraron. De las observaciones, 11 se integraron en las mediciones, una dio origen al indicador de protección contra malware y dos se mantuvieron inicialmente como enriquecimientos opcionales. La incorporación de un indicador de salud operativa del índice vectorial permitió alcanzar los 18 grupos finales (7 + 9 + 1 + 1). La revisión posterior de permisos IAM retiró los dos enriquecimientos opcionales y redujo el alcance de algunas consultas, sin cambiar los 18 grupos ni los cinco ámbitos.
 
 | Pilar | N.º | Medidas del catálogo de diseño |
 | --- | --- | --- |
@@ -522,7 +524,53 @@ El proceso parte de los riesgos y necesidades descritos en la investigación, ut
 | Seguridad | 6 | Cifrado en reposo y claves; transporte; exposición; permisos; auditoría; protección contra malware. |
 | Cumplimiento y privacidad | 3 | Sensibilidad y clasificación; ubicación y soberanía; retención y eliminación. |
 
-Las métricas son una operacionalización propia de buenas prácticas. Por ejemplo, identificar ausencia de metadatos adicionales caracteriza la evidencia disponible; no demuestra necesariamente que el recurso carezca de propietario. La clasificación debe distinguir evidencia insuficiente, aplicabilidad y ausencia de control.
+#### Cómo se convierte una buena práctica en una medición
+
+La operacionalización consiste en definir qué se observa, dónde está la evidencia, cómo se obtiene y qué resultado puede calcularse. No todas las prácticas permiten definir un umbral universal de cumplimiento.
+
+| Paso | Pregunta | Resultado de diseño |
+| --- | --- | --- |
+| 1. Fundamento | ¿Qué dice la literatura o la buena práctica? | Fuente y aspecto que se desea evaluar. |
+| 2. Control conceptual | ¿Qué condición o riesgo interesa observar? | Aspecto de gobierno delimitado. |
+| 3. Recursos y alcance | ¿En qué recursos de AWS puede observarse? | Unidad de análisis, servicios y aplicabilidad. |
+| 4. Evidencia técnica | ¿Qué campos y operaciones autorizadas aportan información? | Evidencia, permisos de lectura y condiciones de disponibilidad. |
+| 5. Indicador | ¿Cómo transformar la evidencia en un resultado reproducible? | Cálculo o caracterización, denominador, estados y límites de interpretación. |
+
+Los vínculos con las fuentes pueden ser de tres tipos: **D (práctica directa)**, cuando existe una recomendación explícita; **O (operacionalización propia)**, cuando el proyecto define cómo medir un aspecto fundamentado; y **C (caracterización contextual)**, cuando se describe un atributo relevante sin imponer una condición universal. Pueden combinarse. La forma de medición no debe atribuirse a AWS o a la literatura cuando fue definida por Data Lens.
+
+#### Ejemplo real del catálogo: CAL-02, frescura de los datos
+
+Wang y Strong destacan la actualidad como una dimensión de calidad contextual; Müller y colaboradores identifican desafíos de calidad durante las etapas de RAG. La Generative AI Lens complementa el fundamento con prácticas de actualización de las fuentes. Data Lens operacionaliza esta necesidad comparando las fechas de modificación de los documentos de S3 con el fin estimado de la última ingesta completada en Bedrock. [11, 50–53]
+
+![Figura 6. Ejemplo de operacionalización del indicador CAL-02: frescura de los datos](/data-lens/estado-del-arte/figuras/cal-02-operacionalizacion-v1.0.svg)
+
+*Figura 6. Ejemplo de operacionalización del indicador CAL-02: frescura de los datos. Elaboración propia; reutilizada del diseño del proyecto de título.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/cal-02-operacionalizacion-v1.0.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/cal-02-operacionalizacion-v1.0.drawio).
+
+| Elemento | Definición para CAL-02 |
+| --- | --- |
+| Buena práctica | Mantener actualizadas las fuentes de información utilizadas por RAG. |
+| Unidad de análisis | Cada fuente de datos S3 asociada a una base de conocimiento de Bedrock. |
+| Evidencia de ingesta | Amazon Bedrock, operación ListIngestionJobs: última ingesta COMPLETE y fecha updatedAt como estimación de finalización. |
+| Evidencia documental | Amazon S3, operación ListObjectsV2: documentos elegibles y sus fechas LastModified. |
+| Cálculo | Porcentaje de documentos elegibles modificados después de la última ingesta completada. |
+| Condición de cálculo | Historial y fecha válidos, listado completo, fechas disponibles y al menos un documento elegible. |
+| Interpretación | Señal de posibles necesidades de sincronización; no prueba de desactualización efectiva del índice vectorial. |
+| Vínculo | O: operacionalización propia fundamentada en las fuentes. |
+
+**Ejemplo ilustrativo:** si 20 de 100 documentos elegibles fueron modificados después de la última ingesta completa, el resultado es **20 / 100 × 100 = 20 %**. Este valor no es un umbral de incumplimiento de AWS ni un resultado de una cuenta real. La frecuencia de actualización requerida depende del caso de uso. El indicador también considera el tiempo desde la última ingesta y el número de documentos elegibles.
+
+La medición no requiere leer el contenido de los documentos. Si el listado es incompleto, no se calcula el porcentaje; si no existen documentos elegibles, el porcentaje no aplica en vez de asignarle cero.
+
+#### Disponibilidad de evidencia e interpretación
+
+| Estado técnico | Significado |
+| --- | --- |
+| Medida | Se obtuvo toda la evidencia requerida para los indicadores aplicables. |
+| Parcialmente medida | Se obtuvo parte de la evidencia, pero quedan elementos sin verificar. |
+| No medida | No se obtuvo evidencia suficiente para medir ningún indicador aplicable, o no se pudo determinar aplicabilidad. |
+| No aplica | Se comprobó que la medición no corresponde al recurso o configuración. |
+
+Estos estados describen disponibilidad de evidencia, no cumplimiento. La interpretación de una buena práctica corresponde a una etapa posterior y debe considerar el contexto, las fuentes y las limitaciones. Así se conserva la trazabilidad entre investigación, evidencia, indicador y recomendación sin permitir que la IA modifique el diagnóstico original.
 
 ### 9.2. Diseño de la solución
 
@@ -645,9 +693,9 @@ TiDB es una base SQL distribuida de código abierto desarrollada por PingCAP. Es
 
 ### Arquitectura y comparación
 
-![Figura 6. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
+![Figura 13. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
 
-*Figura 6. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
+*Figura 13. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
 
 
 
@@ -723,5 +771,10 @@ Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de 
 47. AWS. [AWS Knowledge MCP Server generally available](https://aws.amazon.com/about-aws/whats-new/2025/10/aws-knowledge-mcp-server-generally-available/).
 48. AWS Labs. [AWS Knowledge MCP Server](https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server).
 49. AWS. [Client-side tool use in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html).
+
+50. Wang, R. Y., y Strong, D. M. (1996). [Beyond accuracy: What data quality means to data consumers](https://doi.org/10.1080/07421222.1996.11518099). Journal of Management Information Systems, 12(4), 5–33.
+51. Müller, L., Holstein, J., Bause, S., Satzger, G., y Kühl, N. (2025). [Data quality challenges in retrieval-augmented generation](https://aisel.aisnet.org/icis2025/da_bus/da_bus/9). ICIS 2025 Proceedings.
+52. AWS. [ListIngestionJobs — Amazon Bedrock API Reference](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_ListIngestionJobs.html).
+53. AWS. [ListObjectsV2 — Amazon S3 API Reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html).
 
 **Nota de alcance editorial:** edición de consulta ampliada, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.

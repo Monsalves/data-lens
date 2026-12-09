@@ -12,9 +12,9 @@ test('State of the art covers all nine sections, appendix and references',()=>{
   for(const icon of icons) assert.ok(script.includes(icon),'Missing icon mapping: '+icon);
 });
 
-test('All twelve figures have SVG and editable draw.io files',()=>{
+test('All thirteen figures have SVG and editable draw.io files',()=>{
  const figures=[...md.matchAll(/!\[[^\]]*\]\(\/data-lens\/estado-del-arte\/figuras\/([^ )]+)\.svg\)/g)].map(m=>m[1]);
- assert.equal(figures.length,12);
+ assert.equal(figures.length,13);
  for(const f of figures){assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.svg','utf8'),/<svg /);assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.drawio','utf8'),/<mxGraphModel/);}
 });
 test('PDF uses the full document and the chapter layout does not use the prototype nav',()=>{
@@ -35,4 +35,14 @@ test('Data Lens design includes the six consolidated architecture figures',()=>{
  assert.doesNotMatch(md,/^\*\*Ventajas:\*\*/m);
  assert.match(md,/cliente MCP del backend/);
  assert.match(md,/no una certificación de la implementación final/);
+});
+
+test('Indicator derivation uses the report figures and a grounded calculation example',()=>{
+ assert.match(md,/f02-embudo-indicadores-v1\.0\.svg/);
+ assert.match(md,/cal-02-operacionalizacion-v1\.0\.svg/);
+ assert.match(md,/20 \/ 100 × 100 = 20 %/);
+ assert.match(md,/ListIngestionJobs/);assert.match(md,/ListObjectsV2/);
+ assert.match(md,/retiró los dos enriquecimientos opcionales/);
+ const ids=[...md.matchAll(/!\[Figura (\d+)\./g)].map(m=>Number(m[1]));
+ assert.deepEqual(ids,Array.from({length:13},(_,i)=>i+1));
 });
