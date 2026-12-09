@@ -1,11 +1,11 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.4.1"
+version: "0.5.0"
 date: "2026-12-09"
 ---
 
-Esta guía técnica reúne conceptos y tecnologías de datos, desde los fundamentos hasta su aplicación en soluciones de inteligencia artificial (IA) sobre AWS. Su finalidad es ofrecer una consulta práctica y conectar la investigación con el propósito de Data Lens. No constituye un catálogo exhaustivo ni un manual de configuración. Los servicios descritos son referentes tecnológicos; su inclusión no implica que el prototipo los evalúe.
+Esta guía técnica reúne conceptos y tecnologías de datos, desde los fundamentos hasta su aplicación en soluciones de inteligencia artificial (IA) sobre AWS. Su finalidad es ofrecer una consulta práctica y conectar la investigación con el propósito de Data Lens. No constituye un catálogo exhaustivo ni un manual de configuración. Los servicios descritos son referentes tecnológicos; su inclusión no implica que el prototipo los evalúe. El anexo A presenta una investigación complementaria independiente sobre TiDB.
 
 ## 1. Fundamentos de la capa de datos
 
@@ -143,7 +143,7 @@ pgvector añade capacidades vectoriales a PostgreSQL; OpenSearch combina búsque
 
 Mantiene interfaces SQL y garantías transaccionales definidas mientras distribuye datos o procesamiento entre nodos. En una empresa con operaciones en varias ubicaciones, un sistema distribuido puede ayudar a repartir carga o tolerar fallos, según su arquitectura. Las operaciones que abarcan varias particiones requieren coordinación y los fallos de red pueden afectar tiempos de respuesta o disponibilidad.
 
-TiDB y Aurora DSQL son ejemplos de arquitecturas distintas; el anexo A desarrolla TiDB. [1, 24–26]
+TiDB y Aurora DSQL son ejemplos de arquitecturas distintas de SQL distribuido. [1, 24–26]
 
 #### Ventajas y limitaciones por modelo
 
@@ -687,34 +687,191 @@ Los diagramas reproducen las versiones consolidadas del diseño del proyecto de 
 
 La guía conserva únicamente información arquitectónica general y material didáctico; excluye credenciales, datos de cuentas, clientes, evidencias de diagnósticos reales y antecedentes internos de revisión académica.
 
-## Anexo A. Investigación complementaria: TiDB
+## Anexo A. TiDB
 
-TiDB es una base SQL distribuida de código abierto desarrollada por PingCAP. Es compatible con el protocolo MySQL y con parte de sus características, pero tiene una arquitectura propia. Admite cargas transaccionales y analíticas (HTAP). [24–27]
+Investigación tecnológica complementaria e independiente, realizada por encargo. Su propósito es comprender el origen, los fundamentos, la arquitectura y las posibilidades de TiDB, así como las condiciones bajo las cuales resulta razonable adoptarlo.
 
-### Arquitectura y comparación
+### A.1. ¿De dónde nace TiDB y qué problema intenta resolver?
+
+En 2015, PingCAP inició el desarrollo de TiDB ante las dificultades de escalar y operar bases de datos relacionales en aplicaciones de gran volumen. El objetivo era conservar el modelo relacional y la experiencia de trabajo con SQL, incorporando distribución de datos y capacidad de crecimiento horizontal. [54, 55]
+
+Para entender esta necesidad, imaginemos un comercio electrónico que registra miles de pedidos. Al principio, una instancia de MySQL puede satisfacer sus necesidades. A medida que crece, aparecen distintas alternativas:
+
+| Estrategia | Qué resuelve | Qué dificultad puede introducir |
+| --- | --- | --- |
+| Escalamiento vertical | Aumentar CPU, memoria y capacidad de un servidor. | Límite de capacidad y costo creciente. |
+| Réplicas de lectura | Repartir consultas de lectura entre instancias. | Las escrituras pueden seguir dependiendo de un primario; puede existir retraso de replicación. |
+| Sharding administrado por la aplicación | Dividir los datos entre bases o servidores. | Enrutamiento, consultas entre fragmentos, transacciones y redistribución más complejos. |
+| SQL distribuido | Presentar una interfaz SQL sobre varios nodos coordinados. | Mayor complejidad interna y costo de comunicación entre nodos. |
+
+Existe además una segunda dificultad: la misma empresa necesita registrar compras individuales y elaborar informes sobre todas las ventas. Si realiza ambos trabajos en la misma instancia, una consulta analítica intensiva puede competir con las transacciones. Una solución habitual es copiar datos hacia un almacén analítico mediante procesos de integración, lo que introduce componentes adicionales y posibles retrasos.
+
+TiDB aborda ambos problemas con una arquitectura distribuida y, cuando se incorpora TiFlash, con almacenamiento especializado para transacciones y análisis. La publicación técnica de 2020, *TiDB: A Raft-based HTAP Database*, describe esta segunda etapa de su evolución. [55, 56]
+
+### A.2. ¿Qué tipo de base de datos es?
+
+TiDB es un sistema de gestión de bases de datos **relacional, SQL distribuido y de código abierto**. Utiliza el protocolo MySQL y admite numerosas características de su dialecto SQL, pero no es MySQL instalado en varios servidores ni un fork de InnoDB. [24, 26, 56]
+
+| Concepto | Significado en TiDB |
+| --- | --- |
+| Modelo de datos | Relacional: tablas, filas, columnas, índices y relaciones. |
+| Interfaz | SQL y protocolo MySQL, con diferencias de compatibilidad. |
+| Motor transaccional | TiKV, almacenamiento distribuido de clave-valor que representa los datos relacionales. |
+| Motor analítico | TiFlash, almacenamiento columnar distribuido para consultas analíticas. |
+| Distribución | Los componentes cooperan a través de la red; la aplicación puede consultar una sola base lógica. |
+| HTAP | Capacidad de ejecutar procesamiento transaccional y analítico sobre los datos operacionales mediante motores especializados. |
+
+La distinción importante es entre el modelo visible para el usuario y la representación física interna: una tabla SQL no deja de ser relacional porque sus registros se codifiquen como claves y valores dentro de TiKV.
+
+### A.3. Arquitectura: cómo se organizan sus componentes
+
+La siguiente figura representa la arquitectura clásica de TiDB. Se utiliza como base conceptual; las ofertas administradas pueden incorporar componentes y mecanismos adicionales.
 
 ![Figura 13. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
 
 *Figura 13. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
 
+| Componente | Qué hace | Por qué existe |
+| --- | --- | --- |
+| TiDB Server | Recibe SQL, construye planes de ejecución y combina los resultados. | Separa el procesamiento de consultas del almacenamiento persistente. |
+| TiKV | Conserva registros e índices codificados como clave-valor, organizados en fragmentos replicados. | Permite distribuir escrituras y almacenamiento con consistencia. |
+| Placement Driver (PD) | Mantiene información de la distribución de datos, coordina su ubicación y asigna marcas de tiempo transaccionales. | Permite localizar los datos y administrar el equilibrio y la replicación del clúster. |
+| TiFlash | Mantiene réplicas columnares de tablas seleccionadas y procesa operaciones analíticas. | Reduce el trabajo de leer y agregar grandes volúmenes de datos desde el motor transaccional. |
 
+**Separación de cómputo y almacenamiento.** En la arquitectura clásica, los servidores SQL no guardan de forma persistente los registros de usuario. Por ello se pueden agregar servidores TiDB si el cuello de botella está en el procesamiento de consultas, o nodos de almacenamiento si el problema está en capacidad y trabajo de almacenamiento. La mejora no es necesariamente proporcional: depende del patrón de acceso, la red y la distribución de la carga. [56–58]
 
-| Componente | Función |
+#### ¿Cómo se ejecuta una consulta?
+
+Supongamos que una aplicación solicita el pedido número 105:
+
+1. La aplicación envía una consulta SQL a un servidor TiDB mediante un cliente compatible.
+2. El servidor interpreta la instrucción y decide un plan de ejecución, por ejemplo utilizar el índice de la clave primaria.
+3. A partir de la información de distribución, que puede estar en caché y se mantiene con ayuda de PD, localiza el fragmento correspondiente.
+4. TiKV recupera el registro; el servidor SQL devuelve el resultado a la aplicación.
+
+Una consulta compleja puede necesitar datos de múltiples fragmentos. El motor intenta ejecutar operaciones cerca de los datos cuando es posible y reunir resultados parciales, reduciendo transferencias innecesarias. [57]
+
+### A.4. Distribución de datos, consistencia y tolerancia a fallos
+
+TiKV organiza el espacio ordenado de claves en intervalos llamados **Regions**. Una Region es una unidad interna de almacenamiento y distribución; no equivale a una región geográfica de AWS ni necesariamente a una tabla completa. PD coordina la ubicación de estos fragmentos, que pueden dividirse, moverse y reequilibrarse a medida que crece el clúster. [58]
+
+Cada Region se replica mediante Raft, un protocolo de consenso distribuido. En un ejemplo simplificado con tres réplicas votantes, una actúa como líder y las demás reciben los cambios. El acuerdo de una mayoría permite confirmar modificaciones; si el líder falla y sigue existiendo una mayoría disponible, puede elegirse otro. Sin mayoría, el grupo afectado no puede seguir confirmando escrituras normalmente.
+
+| Mecanismo | Problema que aborda |
 | --- | --- |
-| TiDB Server | Capa SQL sin estado: interpreta, optimiza y ejecuta consultas. |
-| TiKV | Almacén distribuido transaccional de clave-valor, organizado por filas desde la perspectiva SQL. |
-| TiFlash | Réplicas columnares para cargas analíticas. |
-| Placement Driver (PD) | Coordinación, distribución de regiones y gestión del clúster. |
+| Particionamiento en Regions | Evitar concentrar todos los datos en un solo nodo. |
+| Replicación por Raft | Mantener un historial acordado entre réplicas de un fragmento. |
+| Transacciones distribuidas | Coordinar cambios atómicos que pueden involucrar varios fragmentos. |
+| MVCC (control de concurrencia multiversión) | Conservar versiones para que las lecturas puedan operar sobre vistas consistentes. |
+| Marcas de tiempo | Ordenar versiones y coordinar vistas transaccionales. |
 
-| Alternativa | Diferencia relevante |
+Raft y las transacciones distribuidas cumplen funciones distintas: Raft replica cada grupo, mientras que el protocolo transaccional coordina operaciones que pueden abarcar varios grupos. TiDB admite modos de transacción optimista y pesimista; la semántica de aislamiento y los conflictos deben revisarse para cada aplicación. [58, 59]
+
+**Ejemplo de transferencia.** Descontar dinero de una cuenta y abonarlo en otra exige que ambas modificaciones se confirmen como una unidad, aunque los registros estén en nodos distintos. Esta propiedad evita que el diseño de la aplicación dependa de conocer la ubicación física de cada cuenta.
+
+La alta disponibilidad no es equivalente a un respaldo: una eliminación accidental puede propagarse a las réplicas. Por ello siguen siendo necesarios respaldos, pruebas de restauración y una estrategia de recuperación ante desastres.
+
+### A.5. HTAP: por qué existen dos motores de almacenamiento
+
+OLTP (*Online Transaction Processing*) corresponde a operaciones transaccionales cortas y frecuentes, como insertar un pedido o actualizar inventario. OLAP (*Online Analytical Processing*) corresponde a consultas que suelen recorrer y agregar muchas filas para generar informes. HTAP (*Hybrid Transactional/Analytical Processing*) intenta atender ambas cargas dentro de un mismo sistema de datos. [55, 60]
+
+| Aspecto | OLTP — TiKV | OLAP — TiFlash |
+| --- | --- | --- |
+| Ejemplo | Consultar el pedido 105. | Calcular ventas por categoría durante un año. |
+| Patrón predominante | Acceso selectivo a registros e índices. | Escaneo de conjuntos amplios y agregaciones. |
+| Organización | Orientada a filas desde la perspectiva relacional. | Orientada a columnas. |
+| Beneficio | Acceso eficiente a los atributos de registros concretos. | Leer únicamente las columnas requeridas y ejecutar cálculos analíticos. |
+
+Supongamos una tabla pedidos con identificador, cliente, fecha, estado y monto. Para recuperar un pedido completo interesa acceder al registro individual. Para calcular el total de ventas por fecha interesan principalmente fecha y monto; un motor columnar puede evitar leer otros atributos.
+
+TiFlash no es una base independiente que la aplicación deba alimentar manualmente. En la arquitectura clásica recibe los cambios de TiKV mediante réplicas Raft de tipo *learner*. La replicación es asíncrona, pero el mecanismo de lectura consistente controla que la réplica pueda atender la versión solicitada. Esto no implica ausencia de retrasos: una consulta puede esperar a que la réplica alcance la versión necesaria. TiFlash debe configurarse para las tablas que lo requieran. [55, 60]
+
+El optimizador SQL puede escoger un motor según el plan de ejecución. El objetivo es mantener una visión lógica común de los datos, reducir la necesidad de duplicar ciertos pipelines y evitar parte de la competencia por recursos entre transacciones y análisis. No elimina por definición los almacenes analíticos externos ni los procesos de integración de datos.
+
+### A.6. Ejemplo integral: pedidos y análisis de ventas
+
+El siguiente SQL es ilustrativo; no corresponde a una prueba ejecutada ni a un benchmark.
+
+```sql
+CREATE TABLE pedidos (
+  id BIGINT PRIMARY KEY,
+  fecha DATE NOT NULL,
+  categoria VARCHAR(100),
+  monto DECIMAL(12, 2) NOT NULL
+);
+
+INSERT INTO pedidos VALUES
+  (105, '2026-12-09', 'Tecnologia', 35000.00);
+
+-- Lectura transaccional
+SELECT * FROM pedidos WHERE id = 105;
+
+-- Habilitar una replica analitica donde exista TiFlash
+ALTER TABLE pedidos SET TIFLASH REPLICA 1;
+
+-- Consulta analitica
+SELECT categoria, SUM(monto) AS ventas
+FROM pedidos
+GROUP BY categoria;
+
+-- Inspeccionar el plan elegido por el optimizador
+EXPLAIN SELECT categoria, SUM(monto)
+FROM pedidos GROUP BY categoria;
+```
+
+La inserción y la consulta por identificador ilustran la operación transaccional. Una vez disponible la réplica analítica, la agregación podría ejecutarse mediante TiFlash si el optimizador lo considera conveniente. EXPLAIN permite comprobar el plan en lugar de asumir que toda consulta analítica utiliza automáticamente ese motor. [61]
+
+### A.7. TiDB frente a otras alternativas
+
+| Tecnología | Diferencia respecto de TiDB | Cuándo considerarla |
+| --- | --- | --- |
+| MySQL / InnoDB | Motor relacional tradicional; las réplicas o estrategias de fragmentación tienen modelos operativos distintos. | Aplicaciones con requisitos conocidos y capacidad suficiente en una arquitectura más simple. |
+| Amazon Aurora MySQL | Servicio administrado compatible con MySQL que separa el cómputo del almacenamiento distribuido, con topología de escritura y lectura propia. | Aplicaciones centradas en AWS que buscan operación administrada y compatibilidad con MySQL. |
+| CockroachDB | SQL distribuido con interfaz compatible con PostgreSQL y diseño transaccional propio. | Aplicaciones que requieren SQL distribuido y prefieren el ecosistema PostgreSQL. |
+| Data warehouse (por ejemplo, Amazon Redshift) | Especializado en análisis de grandes volúmenes, habitualmente alimentado desde otras fuentes. | Analítica empresarial, múltiples orígenes e históricos extensos. |
+| TiDB | Combina distribución transaccional y almacenamiento analítico dentro de la arquitectura clásica. | Cargas relacionales con crecimiento horizontal o necesidades mixtas justificadas. |
+
+La comparación es arquitectónica, no un ranking de rendimiento. No se puede afirmar que TiDB sea más rápido o más barato en todos los escenarios. La decisión requiere medir la carga real, latencia, volumen, concurrencia, disponibilidad y costo total. [24–26, 44–46, 56, 62]
+
+### A.8. Despliegue y relación con AWS
+
+TiDB y TiDB Cloud no son lo mismo. El primero es el sistema de base de datos; el segundo es la oferta administrada de PingCAP.
+
+| Modalidad | Qué significa |
 | --- | --- |
-| MySQL convencional | TiDB distribuye procesamiento y almacenamiento; la compatibilidad SQL no es total. |
-| Aurora MySQL | Aurora usa tecnología administrada de AWS; TiDB tiene capas SQL y almacenamiento distribuidas propias. |
-| Data warehouse separado | TiDB puede combinar consultas transaccionales y analíticas mediante TiKV y TiFlash, con compromisos operacionales que deben evaluarse. |
+| TiDB Self-Managed | La organización instala y opera los componentes en infraestructura propia o cloud, por ejemplo máquinas EC2. |
+| TiDB Cloud | PingCAP ofrece modalidades administradas en proveedores cloud compatibles, con capacidades que dependen del producto contratado. |
+| TiDB Cloud BYOC (Bring Your Own Cloud) | Separa el plano administrado por PingCAP del plano de datos desplegado en la cuenta cloud del cliente, según las condiciones de la oferta. |
 
-TiDB puede instalarse en infraestructura propia o consumirse mediante TiDB Cloud; existen opciones sobre AWS, sujetas a modalidad y región. Sus capacidades vectoriales permiten almacenar embeddings y recuperar por similitud en modalidades compatibles. PingCAP documenta una integración de RAG con Amazon Bedrock mediante una aplicación; ello no acredita soporte nativo de TiDB como vector store de Bedrock Knowledge Bases. [25–27]
+Ejecutar TiDB sobre AWS no lo convierte en un motor de Amazon RDS ni en Amazon Aurora. Es necesario distinguir quién opera el clúster, dónde residen los datos, qué conectividad se requiere y quién mantiene respaldos, actualizaciones y controles de acceso. Las regiones, modalidades y funciones disponibles deben verificarse antes de contratar. La arquitectura clásica explicada aquí tampoco debe extrapolarse sin comprobación a cada producto TiDB Cloud ni a la arquitectura TiDB X. [25, 56, 63]
 
-**Interés para Data Lens:** estudiar qué metadatos, permisos, políticas de cifrado, regiones, respaldos y señales de operación ofrece TiDB; distinguir recursos de AWS de recursos administrados por PingCAP. La integración exigiría conectores, credenciales de lectura y pruebas específicas. No forma parte del alcance confirmado del MVP.
+### A.9. Búsqueda vectorial e inteligencia artificial
+
+TiDB también documenta capacidades de almacenamiento y búsqueda de vectores para modalidades compatibles. Un embedding representa numéricamente un texto, imagen u otro contenido; una consulta de similitud recupera elementos cercanos en ese espacio vectorial. La base puede almacenar el vector junto con identificadores y metadatos relacionales, permitiendo combinar filtros SQL con recuperación semántica. [64]
+
+En una aplicación RAG, un modelo de embeddings transforma documentos y consultas en vectores; la aplicación recupera los fragmentos pertinentes de la base y se los entrega al modelo generativo como contexto. PingCAP publica un ejemplo que combina TiDB Vector Search con Amazon Bedrock. Esto es una integración a través de la aplicación, no evidencia de que TiDB sea un vector store nativo de Amazon Bedrock Knowledge Bases. [27, 64]
+
+Las capacidades exactas de índices, dimensiones, distancias, versiones y planes requieren revisar la documentación correspondiente. El motor analítico TiFlash y la búsqueda vectorial son conceptos diferentes: el primero sirve a cargas analíticas columnares y la segunda busca similitud entre representaciones numéricas.
+
+### A.10. Ventajas, limitaciones y criterios de adopción
+
+| Ventajas potenciales | Limitaciones y condiciones |
+| --- | --- |
+| Crecimiento horizontal de capacidad SQL y almacenamiento. | Coordinación distribuida, latencia de red y posibles concentraciones de carga en claves específicas. |
+| Compatibilidad con clientes y numerosas consultas MySQL. | No existe equivalencia completa: se deben probar características, procedimientos almacenados, semántica de transacciones y herramientas de migración. |
+| Replicación y recuperación ante fallos de nodos. | Depende de disponer de una topología adecuada, réplicas suficientes y mecanismos operativos de recuperación. |
+| Analítica sobre datos operacionales con TiFlash. | Almacenamiento adicional, retraso de replicación y consumo de recursos de las réplicas analíticas. |
+| Posibilidad de reunir datos relacionales y vectores. | La funcionalidad concreta depende de la versión y modalidad; no sustituye automáticamente a soluciones vectoriales especializadas. |
+
+TiDB merece evaluación cuando una aplicación relacional enfrenta restricciones reales de escala o necesita combinar transacciones y análisis con datos recientes. Para una aplicación pequeña, de carga estable y sin consultas analíticas exigentes, un sistema relacional convencional puede ser más sencillo y económico.
+
+Antes de adoptarlo conviene probar el rendimiento de las consultas, medir latencias de escritura y lectura, comprobar compatibilidad SQL, simular fallos, verificar restauraciones y estimar el costo del clúster. Esta investigación explica los mecanismos y sus compromisos; no acredita resultados experimentales ni constituye una recomendación de compra.
+
+### A.11. Síntesis para recordar
+
+TiDB es una base de datos relacional distribuida que separa el procesamiento SQL de la persistencia. TiKV distribuye y replica los datos transaccionales; PD coordina su ubicación y las marcas de tiempo; TiFlash añade una representación columnar para analítica. El sistema busca que el crecimiento y las cargas mixtas no obliguen necesariamente a fragmentar manualmente la aplicación o mantener una base analítica completamente separada.
+
+Para profundizar, se recomienda comenzar por la introducción oficial [56], continuar con la arquitectura y el almacenamiento [57, 58] y terminar con la publicación técnica de 2020 [55]. Las referencias [59–64] permiten explorar transacciones, HTAP, despliegue y búsqueda vectorial.
 
 ## Referencias
 
@@ -776,5 +933,17 @@ Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de 
 51. Müller, L., Holstein, J., Bause, S., Satzger, G., y Kühl, N. (2025). [Data quality challenges in retrieval-augmented generation](https://aisel.aisnet.org/icis2025/da_bus/da_bus/9). ICIS 2025 Proceedings.
 52. AWS. [ListIngestionJobs — Amazon Bedrock API Reference](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_ListIngestionJobs.html).
 53. AWS. [ListObjectsV2 — Amazon S3 API Reference](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html).
+
+54. PingCAP. [Historia y origen de la compañía](https://www.pingcap.com/about-us/).
+55. Huang et al. (2020). [TiDB: A Raft-based HTAP Database](https://www.vldb.org/pvldb/vol13/p3072-huang.pdf). Proceedings of the VLDB Endowment, 13(12), 3072–3084.
+56. PingCAP. [What is TiDB Self-Managed](https://docs.pingcap.com/tidb/stable/overview/).
+57. PingCAP. [TiDB Computing](https://docs.pingcap.com/tidb/stable/tidb-computing/).
+58. PingCAP. [TiDB Storage](https://docs.pingcap.com/tidb/stable/tidb-storage/).
+59. PingCAP. [Transactions](https://docs.pingcap.com/tidb/stable/transaction-overview/).
+60. PingCAP. [TiFlash Overview](https://docs.pingcap.com/tidb/stable/tiflash-overview/).
+61. PingCAP. [Quick Start with TiDB HTAP](https://docs.pingcap.com/tidb/stable/quick-start-with-htap/) y [Query Execution Plan Overview](https://docs.pingcap.com/tidb/stable/explain-overview/).
+62. Cockroach Labs. [Architecture Overview](https://www.cockroachlabs.com/docs/stable/architecture/overview).
+63. PingCAP. [What is TiDB Cloud](https://docs.pingcap.com/tidbcloud/tidb-cloud-intro/) y [TiDB Cloud Glossary](https://docs.pingcap.com/tidbcloud/tidb-cloud-glossary/).
+64. PingCAP. [Vector Search Overview](https://docs.pingcap.com/tidbcloud/vector-search-overview/).
 
 **Nota de alcance editorial:** edición de consulta ampliada, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.
