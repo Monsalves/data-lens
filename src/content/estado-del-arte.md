@@ -1,7 +1,7 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.2"
+version: "0.3"
 date: "2026-12-09"
 ---
 
@@ -28,9 +28,23 @@ La capa de datos comprende los recursos que almacenan, procesan, transportan, de
 
 Los datos vectoriales son representaciones derivadas: no sustituyen necesariamente al documento original ni a sus metadatos.
 
+Un **esquema** es la descripción de la estructura esperada de los datos. En un sistema relacional suele definir tablas, columnas, tipos y restricciones. En un sistema documental puede permitir que distintos documentos tengan distintos campos, sin que ello impida establecer validaciones. El formato JSON tampoco convierte automáticamente una aplicación en NoSQL: un DBMS relacional también puede almacenar y consultar JSON. La decisión depende de la forma en que se necesita consultar y modificar la información.
+
 ### 1.2. Modelos y motores de bases de datos
 
-Una base de datos organiza información para consultarla y modificarla. Un sistema gestor de bases de datos (DBMS) implementa esas operaciones, administra concurrencia, persistencia, permisos e índices según sus capacidades. Un motor es la tecnología que ejecuta estas funciones; un servicio cloud puede operar un motor existente o ofrecer uno propio con interfaces compatibles.
+Una base de datos es una colección organizada de información que puede consultarse y actualizarse. El sistema gestor de bases de datos (DBMS) es el software que controla esas operaciones. Una aplicación de ventas, por ejemplo, solicita al DBMS registrar una compra, comprobar el stock y recuperar el historial del cliente, sin tener que buscar y modificar archivos de disco directamente.
+
+Conviene distinguir tres conceptos. El **modelo de datos** define cómo se representa y relaciona la información; el **motor o DBMS** proporciona las operaciones para trabajar con ella; el **servicio o modalidad de despliegue** determina quién lo opera y cómo se consume. PostgreSQL es un DBMS relacional; Amazon RDS puede administrarlo en AWS; instalarlo en un servidor de la empresa es otra modalidad de operación del mismo software. El término motor se usa también, en un sentido más específico, para el componente que se encarga de la persistencia: InnoDB es un motor de almacenamiento de MySQL, no una base de datos independiente. [29–30]
+
+| Componente lógico | Qué hace | Ejemplo en una tienda |
+| --- | --- | --- |
+| Interfaz de consulta | Recibe instrucciones de lectura o escritura, autentica al cliente y verifica permisos. | Solicitar todos los pedidos de un cliente. |
+| Procesamiento de consultas | Interpreta la solicitud, selecciona una estrategia de acceso y obtiene los resultados. | Decidir si utilizar un índice o revisar una tabla. |
+| Gestión de almacenamiento | Organiza los datos e índices en memoria y almacenamiento persistente. | Registrar los productos de un pedido. |
+| Gestión de concurrencia y transacciones | Coordina operaciones simultáneas y, según el motor, confirma o revierte cambios. | Evitar que dos compras descuenten incorrectamente el mismo stock. |
+| Recuperación y protección | Mantiene mecanismos para recuperar datos y restringir operaciones según capacidades y configuración. | Recuperarse de una caída y limitar quién puede consultar datos personales. |
+
+Esta es una visión funcional simplificada: no todos los motores implementan las mismas interfaces, estructuras ni garantías. El DBMS no reemplaza las decisiones de diseño sobre qué datos guardar, cómo relacionarlos y quién debería acceder a ellos.
 
 | Modelo | Motores o tecnologías representativas | Uso típico |
 | --- | --- | --- |
@@ -46,13 +60,153 @@ Una base de datos organiza información para consultarla y modificarla. Un siste
 
 Estas categorías no son excluyentes: PostgreSQL, por ejemplo, puede almacenar JSON y vectores mediante capacidades o extensiones adicionales. Una base de datos vectorial tampoco necesita ser un motor exclusivamente vectorial. La selección debe partir de las necesidades de acceso, consistencia, latencia, volumen y operación, no únicamente del nombre comercial. [1]
 
-### 1.3. Cargas de trabajo y almacenamiento
+### 1.3. Cómo funcionan los principales modelos de bases de datos
+
+Para comparar las alternativas se utiliza un mismo caso ilustrativo: una tienda digital que registra clientes, pedidos, productos y consultas de soporte. El ejemplo no representa una implementación real ni presupone que una aplicación necesite todos los motores.
+
+#### Bases de datos relacionales
+
+Representan la información en tablas. Cada fila representa un registro, cada columna describe una propiedad y una clave primaria identifica un registro. Una clave foránea puede relacionar una tabla con otra. SQL permite consultar y combinar información mediante operaciones como un JOIN. El motor decide cómo ejecutar estas consultas y administrar índices, transacciones y concurrencia.
+
+| Clientes | | |
+| --- | --- | --- |
+| ID cliente | Nombre | Ciudad |
+| C01 | Ana | Temuco |
+| C02 | Diego | Villarrica |
+
+| Pedidos | | |
+| --- | --- | --- |
+| ID pedido | ID cliente | Total |
+| P101 | C01 | 35.000 CLP |
+| P102 | C01 | 12.000 CLP |
+| P103 | C02 | 20.000 CLP |
+
+La relación entre ambas tablas permite conocer los pedidos de Ana sin repetir su nombre y ciudad en cada venta. La normalización busca evitar duplicaciones innecesarias y anomalías de actualización. Si Ana cambia de ciudad, se actualiza el registro del cliente en lugar de modificar todos sus pedidos. La desnormalización puede utilizarse deliberadamente para optimizar determinadas lecturas, a cambio de gestionar información redundante.
+
+**Ventajas:** integridad referencial, transacciones, consultas flexibles y un modelo conocido. **Limitaciones:** evolución del esquema y relaciones muy complejas pueden exigir planificación; repartir escrituras y operaciones entre múltiples nodos requiere mecanismos adicionales. No es una limitación absoluta de SQL: existen arquitecturas relacionales distribuidas. [29–30, 36]
+
+#### Bases de datos documentales
+
+Guardan documentos, frecuentemente con una estructura semejante a JSON. Un documento puede agrupar propiedades de un producto, variantes, dimensiones y otros atributos que no necesariamente existen en todos los productos. Las colecciones organizan esos documentos; el motor permite indexar y consultar campos internos.
+
+Por ejemplo, un catálogo puede guardar un teléfono con memoria, pantalla y batería, y una chaqueta con talla, material y color. Un modelo documental evita tener que crear muchas columnas vacías o tablas auxiliares para cada categoría. Sin embargo, un documento no tiene por qué contener todo: si una entidad cambia de forma independiente o se comparte ampliamente, puede convenir mantener referencias.
+
+**Ventajas:** facilidad para representar objetos anidados y datos heterogéneos; acceso a información relacionada en una sola lectura cuando se diseña adecuadamente. **Limitaciones:** el esquema flexible no elimina la necesidad de validación; duplicar información puede complicar las actualizaciones y ciertas consultas entre colecciones. MongoDB admite transacciones y referencias; estas capacidades deben evaluarse según el patrón de uso. [31]
+
+#### Clave-valor y bases en memoria
+
+El acceso básico se realiza mediante una clave que identifica un valor. En la tienda, una clave de sesión puede recuperar el carrito del usuario. El motor evita recorrer todos los carritos si conoce la clave exacta. Algunos sistemas ofrecen estructuras adicionales, índices y operaciones atómicas; no todos almacenan datos del mismo modo.
+
+Redis y Valkey mantienen principalmente datos en memoria para reducir el tiempo de acceso y admiten estructuras como listas, conjuntos o hashes. Redis puede conservar información mediante snapshots y registros de operaciones si se configura la persistencia. Memcached se orienta a caché y no es un almacén durable equivalente a un DBMS persistente. DynamoDB, en cambio, es un servicio persistente distribuido cuya clave de partición influye en la distribución de carga.
+
+**Ventajas:** acceso por clave eficiente, útil para sesiones, contadores y datos consultados frecuentemente. **Limitaciones:** patrones de búsqueda no previstos pueden necesitar índices o cambios de diseño; la memoria es un recurso finito y la persistencia de sistemas en memoria debe configurarse. Una caché no debería convertirse accidentalmente en la única fuente de información crítica. [1, 32]
+
+#### Columnas anchas y datos distribuidos
+
+Apache Cassandra organiza tablas distribuidas mediante claves de partición y, cuando corresponde, columnas de ordenamiento dentro de la partición. El diseño parte de las consultas que se espera realizar: por ejemplo, recuperar los eventos de un dispositivo de una fecha determinada. Las mismas entidades pueden representarse en varias tablas para atender consultas distintas.
+
+**Ventajas:** distribución de datos y escalabilidad para patrones conocidos, especialmente eventos y escrituras sostenidas. **Limitaciones:** no está pensado para reproducir las uniones relacionales generales; una mala clave de partición puede concentrar carga y la duplicación exige coordinación. La consistencia de las operaciones depende de la configuración y del modelo. Una base de columnas anchas no es lo mismo que una base analítica columnar. [33]
+
+#### Bases de datos de grafos
+
+Representan entidades como nodos y relaciones explícitas entre ellos. En un modelo de propiedades, un nodo Cliente puede estar relacionado con una Cuenta y una Dirección. Un sistema antifraude podría explorar si varias cuentas comparten identificadores, direcciones u otros vínculos. En un grafo RDF, la información se expresa mediante triples sujeto, predicado y objeto; sus interfaces y semántica difieren de las de un grafo de propiedades.
+
+**Ventajas:** las relaciones complejas y recorridos de varios saltos se expresan de forma natural. **Limitaciones:** no siempre aporta beneficios a consultas tabulares simples; exige modelar relaciones y evaluar el costo de los recorridos. Neo4j es un referente de grafos de propiedades; Neptune ofrece modelos de grafos con interfaces específicas. [34]
+
+#### Bases de series temporales
+
+Organizan mediciones asociadas a un instante, normalmente con identificadores o atributos del origen. En una fábrica, cada sensor puede registrar temperatura, presión y estado cada minuto. Las consultas suelen calcular promedios por intervalo, detectar cambios o recuperar mediciones dentro de una ventana temporal.
+
+**Ventajas:** modelos y mecanismos adaptados a series de observaciones, agregaciones temporales y políticas de conservación. **Limitaciones:** la cardinalidad de atributos, el volumen, las escrituras tardías y la retención pueden afectar costos y rendimiento; no siempre es la opción más natural para relaciones empresariales complejas. InfluxDB es un ejemplo y sus capacidades varían por generación del producto. [35]
+
+#### Bases analíticas columnares
+
+Un motor columnar agrupa físicamente los valores de una columna o bloques columnares, a diferencia de la organización orientada principalmente por filas de motores transaccionales tradicionales. Si un analista calcula la suma de las ventas, puede leer las columnas necesarias sin recorrer atributos de clientes que no intervienen en la consulta. Los valores similares también pueden comprimirse eficientemente.
+
+| Ejemplo de organización por filas | Ejemplo de organización por columnas |
+| --- | --- |
+| P101, C01, 35.000; P102, C01, 12.000; P103, C02, 20.000 | Pedidos: P101, P102, P103; Clientes: C01, C01, C02; Totales: 35.000, 12.000, 20.000 |
+
+**Ventajas:** agregaciones, exploración y análisis sobre muchas filas y pocas columnas. **Limitaciones:** las actualizaciones puntuales frecuentes y ciertas transacciones no son su carga principal; la ventaja depende del diseño, volumen y tipo de consulta. ClickHouse es un DBMS SQL analítico columnar, mientras que Redshift es un data warehouse administrado por AWS. [36]
+
+#### Almacenamiento e índices vectoriales
+
+Un embedding es una representación numérica generada por un modelo a partir de contenido. Si una persona pregunta cómo devolver un producto, el sistema puede buscar representaciones cercanas de documentos sobre devoluciones, aunque el texto no coincida literalmente con las palabras de la pregunta. El índice vectorial ayuda a recuperar candidatos según una medida de similitud o distancia.
+
+La búsqueda exacta compara candidatos según la métrica especificada; los índices de vecinos aproximados (por ejemplo HNSW o IVFFlat cuando el motor los admite) pueden reducir el costo o latencia a cambio de compromisos en recuperación y recursos. La métrica y las dimensiones deben ser compatibles con el modelo de embeddings utilizado. Los filtros de metadatos pueden restringir la recuperación a un ámbito autorizado.
+
+**Ventajas:** búsqueda semántica, recomendaciones y recuperación para RAG. **Limitaciones:** semejanza no implica verdad ni autorización; deben mantenerse actualizados los índices, metadatos y embeddings, y medirse la calidad de recuperación. Una extensión como pgvector permite incorporar vectores a PostgreSQL sin desplegar necesariamente otro motor. OpenSearch combina capacidades de búsqueda textual y vectorial; también existen sistemas especializados. [37–38]
+
+#### SQL distribuido
+
+Mantiene interfaces SQL y garantías transaccionales definidas mientras distribuye datos o procesamiento entre nodos. En una empresa con operaciones en varias ubicaciones, un sistema distribuido puede ayudar a repartir carga o tolerar fallos, según su arquitectura. Las operaciones que abarcan varias particiones requieren coordinación y los fallos de red pueden afectar tiempos de respuesta o disponibilidad.
+
+**Ventajas:** combina un modelo relacional con posibilidades de distribución horizontal. **Limitaciones:** mayor complejidad de diseño, coordinación, latencia y compatibilidad SQL según motor. TiDB utiliza una arquitectura propia de capas SQL y almacenamiento distribuido; se desarrolla en el anexo A. Aurora DSQL es otro referente administrado, no una instalación de PostgreSQL ni un equivalente de todas las funciones de TiDB. [1, 24–26]
+
+### 1.4. Comparación de motores y tecnologías concretas
+
+El siguiente cuadro compara tecnologías representativas, no resultados de benchmarks. Las ventajas y precauciones son criterios cualitativos de diseño. La elección depende de versiones, licencia, disponibilidad, equipo, volumen y patrones de acceso.
+
+#### Motores relacionales
+
+| Motor | Cuándo considerarlo | Fortalezas | Limitaciones o precauciones |
+| --- | --- | --- | --- |
+| **PostgreSQL** | Sistemas transaccionales, consultas complejas, datos geográficos o vectores mediante extensiones. | SQL avanzado, extensibilidad, integridad, JSON y ecosistema abierto. | Extensiones y configuraciones requieren compatibilidad y operación; escrituras distribuidas necesitan una arquitectura específica. |
+| **MySQL** | Aplicaciones web, comercio y sistemas con ecosistema MySQL establecido. | Amplia adopción, transacciones con InnoDB, disponibilidad de herramientas y servicios. | Verificar dialecto SQL, extensiones, replicación y migraciones entre versiones. No es idéntico a PostgreSQL. |
+| **MariaDB** | Aplicaciones del ecosistema MySQL y necesidades de software abierto. | Familiaridad de interfaces y alternativas de motores de almacenamiento. | La compatibilidad con MySQL ha divergido; revisar funciones, versiones y migración. |
+| **Microsoft SQL Server** | Aplicaciones empresariales integradas con tecnologías Microsoft y herramientas de reporting. | T-SQL, administración y ecosistema empresarial; funciones avanzadas según edición. | Licenciamiento, dependencia de características específicas y compatibilidad en migraciones. |
+| **Oracle Database** | Sistemas empresariales existentes con requisitos y aplicaciones Oracle. | Amplias capacidades transaccionales, administración y opciones de alta disponibilidad según licencia. | Licenciamiento y especialización operativa; evaluar dependencia de funciones propietarias. |
+| **IBM Db2** | Aplicaciones empresariales que utilizan plataformas y soluciones IBM. | SQL, gestión transaccional y ecosistema corporativo. | Compatibilidad por plataforma, licencias y experiencia especializada. |
+
+PostgreSQL y MySQL comparten el modelo relacional, pero difieren en dialectos, extensiones, mecanismos internos, comportamiento y ecosistema. PostgreSQL utiliza control de concurrencia multiversión (MVCC); MySQL con InnoDB también dispone de transacciones, versiones y mecanismos propios de recuperación. No se debe elegir entre ambos solamente por popularidad ni atribuir una superioridad universal de rendimiento. [29–30, 39–42]
+
+#### Motores y tecnologías especializadas
+
+| Tecnología | Cuándo considerarla | Fortaleza | Precaución |
+| --- | --- | --- | --- |
+| **MongoDB** | Catálogos heterogéneos y documentos con objetos anidados. | Modelo documental e índices sobre campos. | Equilibrar datos embebidos, referencias y consistencia. |
+| **Redis / Valkey** | Caché, sesiones y datos de baja latencia. | Operaciones sobre estructuras en memoria. | Capacidad de memoria, expiración y durabilidad según configuración. |
+| **Apache Cassandra** | Eventos con acceso por partición y distribución de escrituras. | Escalabilidad distribuida y modelado dirigido por consultas. | Diseñar particiones y evitar asumir joins generales. |
+| **Neo4j** | Fraude, recomendaciones y relaciones de varios saltos. | Modelo de grafo de propiedades y recorridos. | Costos de recorridos, modelo y operación del grafo. |
+| **InfluxDB** | Telemetría y métricas por intervalo. | Modelo temporal y consultas especializadas. | Cardinalidad, retención y diferencias entre versiones. |
+| **ClickHouse** | Analítica de eventos y agregaciones masivas. | Almacenamiento columnar y consultas analíticas. | No sustituye necesariamente un sistema OLTP. |
+| **OpenSearch** | Búsqueda por texto, filtros y vectores. | Índices de búsqueda y recuperación híbrida. | Sincronización, capacidad y diseño de índices. |
+| **pgvector** | Búsqueda vectorial junto con datos en PostgreSQL. | Reutilización del entorno relacional y filtros SQL. | Es una extensión, no un motor independiente; revisar indexación y escala. |
+| **TiDB** | SQL distribuido y cargas HTAP que lo justifiquen. | Capas SQL, transaccional y analítica distribuidas. | Compatibilidad, operación y latencia de coordinación. |
+
+[1, 24–26, 31–38, 43]
+
+> **Criterio práctico:** si una sola tecnología satisface las necesidades de integridad, acceso, rendimiento y gobierno, partir con ella puede reducir la complejidad. Incorporar un segundo motor se justifica cuando hay una necesidad concreta que compensa los costos de sincronizar, proteger y operar datos en más sistemas.
+
+### 1.5. Cargas de trabajo y almacenamiento
 
 **OLTP** (procesamiento transaccional) se orienta a operaciones frecuentes sobre pocos registros, como registrar una venta. **OLAP** (procesamiento analítico) se orienta a consultas y agregaciones sobre conjuntos amplios, como calcular ventas por región. **HTAP** combina capacidades transaccionales y analíticas, aunque la arquitectura concreta determina los compromisos de rendimiento y consistencia.
 
-La consistencia, atomicidad, aislamiento y durabilidad (ACID) describen garantías de las transacciones; el alcance concreto depende del motor, la operación y la configuración. La consistencia de lectura, la disponibilidad ante fallos y la tolerancia a particiones también deben considerarse al elegir sistemas distribuidos. No debe suponerse que SQL implica un único modelo de consistencia ni que NoSQL carece de transacciones.
+Las propiedades **ACID** describen garantías de las transacciones. En una compra, registrar el pedido y descontar stock son cambios relacionados. La atomicidad busca que la transacción se complete como unidad o se revierta; la consistencia exige respetar las restricciones definidas; el aislamiento controla lo que perciben operaciones concurrentes; la durabilidad protege los cambios confirmados conforme a las garantías del sistema. El alcance concreto depende del motor, la operación y la configuración. La consistencia de lectura, la disponibilidad ante fallos y la tolerancia a particiones también deben considerarse al elegir sistemas distribuidos. No debe suponerse que SQL implica un único modelo de consistencia ni que NoSQL carece de transacciones.
 
 El almacenamiento de objetos conserva archivos como objetos con identificadores y metadatos; el almacenamiento de bloques proporciona volúmenes a sistemas de cómputo; el almacenamiento de archivos ofrece directorios y archivos compartidos. Ninguno constituye por sí mismo un DBMS. Un índice facilita localizar información, pero requiere mantenimiento y puede aumentar costos de escritura o almacenamiento.
+
+### 1.6. Índices, particiones, réplicas y respaldos
+
+Estos términos aparecen frecuentemente al evaluar bases de datos y servicios cloud. No son equivalentes y cada uno resuelve un problema diferente.
+
+| Mecanismo | Ejemplo | Beneficio | Compromiso |
+| --- | --- | --- | --- |
+| Índice | Buscar pedidos por ID de cliente. | Reduce trabajo de ciertas lecturas. | Almacenamiento y mantenimiento adicional en escrituras. |
+| Particionamiento | Separar eventos por mes o dispositivo. | Facilita gestión y distribución según diseño. | Particiones desbalanceadas pueden concentrar carga. |
+| Réplica | Mantener una copia de datos en otro nodo. | Lectura o disponibilidad según modalidad. | Retraso, coordinación y costo de recursos. |
+| Respaldo | Copia recuperable de un estado previo. | Recuperación tras pérdida, borrado o incidente. | Debe protegerse, conservarse y comprobarse su restauración. |
+| Caché | Conservar productos consultados frecuentemente. | Reduce carga del motor de origen. | Invalidación, caducidad y coherencia. |
+
+Por ejemplo, replicar una base de datos no evita necesariamente que un borrado accidental se propague a sus réplicas. Un respaldo restaurable permite recuperar una versión anterior, según la política de conservación y los mecanismos disponibles. Un índice no es una copia de seguridad, y una caché puede contener datos desactualizados.
+
+### 1.7. Ejemplo integrado: una tienda digital
+
+Una tienda necesita registrar pedidos y controlar inventario; para ese núcleo puede utilizar una base relacional. Un catálogo con atributos que cambian por categoría podría utilizar documentos, si el motor relacional no cubre convenientemente sus consultas. Las sesiones de clientes pueden aprovechar una caché; el análisis histórico de ventas, un motor analítico; y un asistente de atención, recuperación sobre documentos y vectores.
+
+El ejemplo muestra por qué se habla de persistencia políglota: utilizar más de una tecnología para necesidades distintas. No significa que toda aplicación deba adoptar una arquitectura multimotor. Cada incorporación introduce integraciones, duplicación potencial, políticas de acceso, costos y nuevas necesidades de supervisión.
+
+Para decidir, conviene preguntarse qué operaciones son habituales, qué ocurre si fallan, qué datos deben permanecer consistentes, cuál es el volumen esperado, quién los administra y qué restricciones de seguridad y ubicación existen. Estas preguntas serán relevantes al evaluar servicios cloud en los capítulos siguientes.
 
 ## 2. Gestión de datos en la nube
 
@@ -82,6 +236,31 @@ Escalar verticalmente consiste en aumentar capacidad de un nodo; escalar horizon
 Una región AWS es un ámbito geográfico de operación; las zonas de disponibilidad permiten distribuir recursos dentro de una región. La replicación entre regiones, las copias de seguridad y el procesamiento externo pueden modificar la ubicación efectiva de la información.
 
 El costo depende de variables como capacidad, consultas, almacenamiento, transferencias, réplicas y respaldos. Los servicios administrados reducen ciertas tareas operativas, pero no garantizan automáticamente menor costo ni eliminan el riesgo de dependencia del proveedor. [1–3]
+
+### 2.3. Ejemplo: el mismo motor, tres formas de operar
+
+Supongamos que una empresa necesita PostgreSQL para registrar ventas. En sus instalaciones debe mantener servidores, red, sistema operativo y DBMS. En EC2, AWS opera la infraestructura física, pero la empresa continúa instalando y administrando PostgreSQL. Con RDS para PostgreSQL, AWS administra tareas de infraestructura y del servicio, mientras el cliente diseña tablas, usuarios, permisos, consultas y políticas de respaldo, entre otras decisiones.
+
+| Criterio | Infraestructura propia | Motor en EC2 | RDS PostgreSQL |
+| --- | --- | --- | --- |
+| Control del entorno | Amplio, incluido hardware. | Control del sistema operativo invitado y del motor. | Parámetros, versiones y extensiones admitidos por el servicio. |
+| Operación | Equipo responsable de toda la plataforma. | Equipo mantiene SO y DBMS. | Parte de la operación se delega al proveedor. |
+| Disponibilidad | Se debe diseñar infraestructura y conmutación. | Se debe configurar replicación y recuperación. | Opciones administradas Multi-AZ y réplicas, según modalidad. |
+| Evidencia de gobierno | Herramientas y registros propios. | API de infraestructura y mecanismos dentro del SO/DBMS. | API de RDS para configuración del servicio y consultas del motor autorizadas. |
+
+No son equivalentes desde la gobernanza: saber que una instancia EC2 está cifrada no basta para determinar la configuración de roles internos de PostgreSQL. RDS expone ciertas configuraciones mediante su API de administración, pero tampoco permite deducir toda la calidad, contenido o autorización efectiva de la información. [2–3, 44–45]
+
+### 2.4. Disponibilidad y recuperación: qué cambia realmente
+
+Un despliegue de alta disponibilidad utiliza redundancia y mecanismos de conmutación ante fallos. En RDS, una instancia Multi-AZ con standby puede proporcionar conmutación sin que esa réplica esté disponible para consultas de lectura; un clúster Multi-AZ tiene características diferentes. Una réplica de lectura se orienta a distribuir determinadas lecturas, con posibles retrasos según el mecanismo de replicación. Los backups permiten recuperar un estado anterior, pero deben validarse mediante pruebas de restauración. [44–45]
+
+El costo también cambia: en infraestructura propia se consideran compra, mantenimiento y personal; en cloud se pagan los recursos y funciones consumidos conforme a cada modalidad. En un servicio administrado se reduce trabajo operacional, pero puede haber restricciones de acceso al sistema operativo o compatibilidad de extensiones y versiones. Las comparaciones deben incluir el costo de operación total, no solo el precio de la instancia.
+
+### 2.5. Plano de administración y plano de datos
+
+El plano de administración permite crear recursos y consultar configuraciones: por ejemplo, región, cifrado, políticas, etiquetas o configuración de backups. El plano de datos permite leer, escribir o consultar información almacenada: por ejemplo, obtener un pedido de PostgreSQL o leer un objeto de S3.
+
+Esta distinción es clave para Data Lens. Un diagnóstico de solo lectura de configuraciones no requiere necesariamente extraer el contenido de una base de datos. Las mediciones sobre calidad semántica, exactitud de valores o permisos efectivos dentro de un motor pueden necesitar información adicional y autorizaciones diferentes. Limitar permisos y datos consultados reduce exposición; también delimita las conclusiones que pueden emitirse.
 
 ## 3. Ecosistema de datos en AWS
 
@@ -133,7 +312,51 @@ Catálogo representativo, organizado por función. La columna tecnología identi
 
 Estos servicios no sustituyen una política de gobierno. Proporcionan mecanismos cuya configuración y cobertura deben contrastarse con el objetivo y el alcance de la evaluación. [2, 6]
 
-### 3.4. Selección de tecnologías
+### 3.4. Cómo funcionan las principales alternativas administradas
+
+El catálogo anterior sirve como referencia rápida. Las siguientes explicaciones permiten comprender qué hay detrás del nombre comercial y por qué dos servicios aparentemente similares no son necesariamente intercambiables.
+
+#### RDS, Aurora y Aurora DSQL
+
+Amazon RDS administra instancias de bases relacionales con motores soportados. El cliente se conecta utilizando las interfaces del motor elegido y configura aspectos permitidos como tamaño, red, parámetros, respaldos y accesos. Una aplicación que ya utiliza MySQL puede considerar RDS para MySQL sin cambiar necesariamente el modelo de datos; la migración aún exige validar versiones, extensiones y compatibilidad.
+
+Aurora ofrece ediciones compatibles con MySQL o PostgreSQL sobre una arquitectura propia de cómputo y almacenamiento distribuido. La capacidad de separar instancias de cómputo del volumen de clúster permite modalidades particulares de lectura, almacenamiento y recuperación. Aurora DSQL, por su parte, es un servicio de SQL distribuido serverless compatible con un subconjunto de PostgreSQL; no debe interpretarse como una edición convencional de Aurora PostgreSQL. [1, 3, 44–46]
+
+| Servicio | Por qué elegirlo | Qué revisar antes |
+| --- | --- | --- |
+| RDS con motor estándar | Reutilizar aplicaciones y conocimientos de un motor administrado. | Versiones, extensiones, licencias, modalidad de disponibilidad y restricciones operacionales. |
+| Aurora | Cargas relacionales que se beneficien de su arquitectura administrada y opciones de escalado. | Compatibilidad, patrón de consultas, costos de I/O y capacidad de escritura. |
+| Aurora DSQL | Aplicaciones que necesitan SQL distribuido y su modalidad serverless. | Compatibilidad de SQL, restricciones transaccionales, latencia y disponibilidad regional. |
+
+#### DynamoDB, DocumentDB y ElastiCache
+
+DynamoDB distribuye elementos según claves de partición; admite claves de ordenamiento e índices según diseño. Una aplicación que consulta pedidos por cliente puede diseñar su esquema alrededor de esa operación. DocumentDB almacena documentos y permite consultas mediante APIs compatibles con MongoDB; el motor es propio de AWS, por lo que una aplicación existente debe revisar las operaciones y versiones soportadas.
+
+ElastiCache administra motores en memoria, apropiados para acelerar accesos frecuentes o manejar estados efímeros. No debe confundirse automáticamente con MemoryDB, que se orienta a cargas en memoria con durabilidad distribuida. El diseño debe determinar cuál es la fuente de verdad, cómo se expiran o actualizan copias y qué se hace ante una pérdida del contenido en memoria. [1, 32]
+
+#### Neptune, Keyspaces y Timestream
+
+Neptune facilita consultas sobre relaciones de un grafo, Keyspaces ofrece una interfaz compatible con Cassandra para patrones de acceso por partición y Timestream agrupa alternativas de gestión de datos temporales. En una misma organización pueden resolver necesidades diferentes: investigar relaciones de fraude, consultar eventos de dispositivos y analizar mediciones periódicas, respectivamente. No deberían seleccionarse solamente porque son NoSQL; se debe identificar el modelo y patrón de consulta que justifica cada servicio. [1, 33–35]
+
+#### S3, Redshift, Athena y Glue
+
+S3 conserva objetos, mientras que Redshift proporciona un entorno de consulta SQL analítica y Athena permite consultar datos, principalmente almacenados en S3, sin administrar un clúster de consulta convencional. Glue aporta procesos de integración y un catálogo de metadatos. Estas capacidades pueden combinarse: guardar ventas históricas en S3, registrar sus tablas en Glue Data Catalog y consultarlas mediante Athena.
+
+Una tabla registrada en el catálogo describe datos que pueden permanecer en S3: catalogar no equivale a copiar ni almacenar todas las filas en el catálogo. Del mismo modo, una política de acceso a Athena no garantiza por sí sola acceso correcto a los objetos, al catálogo o a los resultados de consulta. Deben evaluarse los permisos de las capas involucradas. [4, 7]
+
+#### OpenSearch, pgvector y S3 Vectors
+
+Para búsqueda semántica, AWS dispone de alternativas que incluyen motores de búsqueda, bases operacionales con capacidades vectoriales y almacenamiento especializado de vectores. OpenSearch puede atender búsqueda textual y vectorial; Aurora PostgreSQL con pgvector incorpora operaciones de similitud en un entorno relacional; S3 Vectors ofrece almacenamiento y consulta de vectores como capacidad especializada de S3. El costo, latencia, actualización, filtros y compatibilidad con el caso de uso deben contrastarse. No todos los servicios o modalidades de búsqueda vectorial son automáticamente compatibles con cada modalidad de Bedrock Knowledge Bases. [37–38]
+
+| Necesidad | Alternativa a considerar | Compromiso |
+| --- | --- | --- |
+| Búsqueda por palabras y similitud en un mismo índice | OpenSearch | Operar y actualizar índices; ajustar recursos y relevancia. |
+| Consultar datos relacionales y vectores en el mismo entorno | PostgreSQL con pgvector, según servicio y versión | Carga adicional del motor, índices y compatibilidad de extensiones. |
+| Conservar y recuperar colecciones de vectores con una interfaz especializada | S3 Vectors | Revisar características de consulta, latencia y restricciones de integración. |
+
+
+
+### 3.5. Selección de tecnologías
 
 No existe un servicio universal. Una aplicación transaccional con relaciones e integridad referencial puede preferir un motor relacional; una aplicación con acceso predecible por clave puede aprovechar DynamoDB; un corpus documental puede mantenerse en S3 y combinarse con un índice OpenSearch, un motor vectorial o PostgreSQL con pgvector. Para analítica, conviene distinguir la capa de almacenamiento de los motores de consulta y transformación.
 
@@ -169,6 +392,20 @@ Ejemplo simplificado: una aplicación registra operaciones en una base relaciona
 ![Figura 3. Flujo de datos de una arquitectura analítica](/data-lens/estado-del-arte/figuras/pipeline-datos.svg)
 
 *Figura 3. Flujo de datos de una arquitectura analítica. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/pipeline-datos.drawio).
+
+### 4.3. Ejemplo de transformación de datos
+
+Una tienda conserva transacciones en su base operacional. Si desea elaborar un informe de ventas mensual, puede extraer los pedidos, validar importes y estados, normalizar fechas y consolidar los registros en un destino analítico. En ETL, las transformaciones ocurren antes de cargar el destino; en ELT, los datos se cargan primero y se transforman en él. Un flujo de eventos puede procesar cada nueva venta con menor espera, pero necesita gestionar duplicaciones, retrasos y reintentos.
+
+| Etapa | Ejemplo | Evidencia útil para gobierno |
+| --- | --- | --- |
+| Extracción | Leer pedidos confirmados del origen. | Fuente, permisos y fecha de extracción. |
+| Validación | Detectar importes inválidos o registros incompletos. | Reglas, conteos y errores. |
+| Transformación | Normalizar campos y calcular categorías. | Versión del proceso y relaciones de origen-destino. |
+| Carga | Publicar datos en S3 o warehouse. | Estado de ejecución, destino y controles de acceso. |
+| Consumo | Consultar ventas por región o alimentar una aplicación IA. | Usuario autorizado, vigencia y restricciones. |
+
+Un resultado correcto en la consola de orquestación no demuestra que los datos sean exactos: es necesario contrastar registros, reglas, cobertura y propósito de uso. La frescura de los datos, su procedencia y su disponibilidad reaparecerán como preocupaciones específicas del diagnóstico de RAG.
 
 ## 5. Datos para inteligencia artificial
 
@@ -343,4 +580,23 @@ Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de 
 27. PingCAP. [Integrate TiDB Vector Search with Amazon Bedrock](https://docs.pingcap.com/ai/vector-search-integrate-with-amazon-bedrock/).
 28. AWS. [Architecture icons](https://aws.amazon.com/architecture/icons/). Fuente de los iconos del catálogo.
 
-**Nota de alcance editorial:** primera edición de consulta, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.
+29. PostgreSQL. [Introducción al control de concurrencia multiversión](https://www.postgresql.org/docs/16/mvcc-intro.html).
+30. Oracle MySQL. [Introduction to InnoDB, MySQL 8.4](https://dev.mysql.com/doc/refman/8.4/en/innodb-introduction.html).
+31. MongoDB. [Best practices for data modeling](https://www.mongodb.com/docs/manual/data-modeling/best-practices/).
+32. Redis. [Persistence](https://redis.io/docs/latest/management/persistence/).
+33. Apache Cassandra. [Data modeling introduction](https://cassandra.apache.org/doc/stable/cassandra/developing/data-modeling/intro.html).
+34. Neo4j. [What is a graph database?](https://neo4j.com/docs/getting-started/graph-database/).
+35. InfluxData. [Documentación y conceptos de series temporales](https://docs.influxdata.com/).
+36. ClickHouse. [Row vs column databases](https://clickhouse.com/resources/engineering/row-vs-column-database).
+37. pgvector. [Documentación del proyecto](https://github.com/pgvector/pgvector).
+38. AWS. [Choosing a vector database for your generative AI applications](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/vector-database-guide.html).
+39. Microsoft. [SQL Database Engine](https://learn.microsoft.com/en-us/sql/database-engine/sql-database-engine).
+40. MariaDB. [Documentation](https://mariadb.com/docs/).
+41. Oracle. [Oracle Database documentation](https://docs.oracle.com/en/database/).
+42. IBM. [Db2 documentation](https://www.ibm.com/docs/en/db2).
+43. OpenSearch. [Documentation](https://docs.opensearch.org/).
+44. AWS. [Scaling and high availability in Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/scaling-ha.html).
+45. AWS. [Multi-AZ DB instance deployments](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html).
+46. AWS. [Aurora availability and durability](https://docs.aws.amazon.com/rds/latest/auroraextendedcontent/aurora-features-availability.html).
+
+**Nota de alcance editorial:** edición de consulta ampliada, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.
