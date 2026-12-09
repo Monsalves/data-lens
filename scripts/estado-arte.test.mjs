@@ -12,9 +12,9 @@ test('State of the art covers all nine sections, appendix and references',()=>{
   for(const icon of icons) assert.ok(script.includes(icon),'Missing icon mapping: '+icon);
 });
 
-test('All six figures have SVG and editable draw.io files',()=>{
+test('All twelve figures have SVG and editable draw.io files',()=>{
  const figures=[...md.matchAll(/!\[[^\]]*\]\(\/data-lens\/estado-del-arte\/figuras\/([^ )]+)\.svg\)/g)].map(m=>m[1]);
- assert.equal(figures.length,6);
+ assert.equal(figures.length,12);
  for(const f of figures){assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.svg','utf8'),/<svg /);assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.drawio','utf8'),/<mxGraphModel/);}
 });
 test('PDF uses the full document and the chapter layout does not use the prototype nav',()=>{
@@ -27,4 +27,12 @@ test('Expanded foundations include explanations and explicit trade-offs',()=>{
  for(const topic of ['Cómo funcionan los principales modelos','Comparación de motores y tecnologías concretas','Índices, particiones, réplicas y respaldos','Plano de administración y plano de datos','Ejemplo de transformación de datos'])assert.ok(md.includes(topic),topic);
  for(const name of ['PostgreSQL','MySQL','MariaDB','Microsoft SQL Server','Oracle Database','IBM Db2','MongoDB','Apache Cassandra','ClickHouse','pgvector'])assert.ok(md.includes('**'+name+'**')||md.includes('**'+name+' /'));
  assert.match(md,/^46\. AWS\./m);
+});
+
+test('Data Lens design includes the six consolidated architecture figures',()=>{
+ for(const n of ["f04-c4-contexto-v1.1","f05-c4-contenedores-v1.1","f06-c4-componentes-v1.1","f07-despliegue-aws-v1.1","f08-flujo-diagnostico-v1.0","f09-diseno-recomendador-v1.0"]) assert.ok(md.includes(n+'.svg'),n);
+ assert.match(md,/Ventajas y limitaciones por modelo/);
+ assert.doesNotMatch(md,/^\*\*Ventajas:\*\*/m);
+ assert.match(md,/cliente MCP del backend/);
+ assert.match(md,/no una certificación de la implementación final/);
 });

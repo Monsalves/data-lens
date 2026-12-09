@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" font-family="Arial,Helvetica,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 2 L12 6 L0 10 Z" fill="#828282"/></marker></defs>
+<rect width="960" height="680" fill="#fff"/>
+<g transform="translate(0,-35)">
+<circle cx="480" cy="86" r="36" fill="#083F75" stroke="#06315C"/>
+<rect x="380" y="114" width="200" height="116" rx="12" fill="#083F75" stroke="#06315C"/>
+<text x="480" y="151" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Consultor técnico</text>
+<text x="480" y="170" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Persona]</text>
+<text x="480" y="193" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Realiza y consulta</text>
+<text x="480" y="207" text-anchor="middle" font-size="12" fill="#fff">diagnósticos técnicos</text>
+<rect x="320" y="320" width="320" height="120" rx="12" fill="#1061B0" stroke="#0D5091"/>
+<text x="480" y="350" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Prototipo de diagnóstico técnico</text>
+<text x="480" y="370" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema de software]</text>
+<text x="480" y="395" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Diagnóstico de la capa de datos RAG</text>
+<text x="480" y="411" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">y recomendaciones mediante IA</text>
+<rect x="40" y="560" width="250" height="120" rx="12" fill="#8C8496" stroke="#736782"/>
+<text x="165" y="592" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Cuenta AWS evaluada</text>
+<text x="165" y="612" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="165" y="638" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Recursos RAG y dependencias</text>
+<rect x="670" y="560" width="250" height="120" rx="12" fill="#8C8496" stroke="#736782"/>
+<text x="795" y="592" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Amazon Bedrock</text>
+<text x="795" y="612" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="795" y="638" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Servicio de inferencia</text>
+<text x="795" y="654" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">de modelos de lenguaje</text>
+<path d="M480 230 V320" fill="none" stroke="#828282" marker-end="url(#arrow)"/>
+<path d="M361.6 440 V490 H165 V560" fill="none" stroke="#828282" marker-end="url(#arrow)"/>
+<path d="M598.4 440 V490 H795 V560" fill="none" stroke="#828282" marker-end="url(#arrow)"/>
+<rect x="362" y="265" width="236" height="22" fill="#fff"/>
+<text x="480" y="280" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Ejecuta y consulta diagnósticos</text>
+<rect x="22" y="453" width="286" height="49" fill="#fff"/>
+<text x="165" y="473" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta información técnica</text>
+<text x="165" y="487" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">de solo lectura</text>
+<text x="165" y="501" text-anchor="middle" font-size="12" font-weight="normal" fill="#404040">[Identidad de diagnóstico]</text>
+<rect x="647" y="459" width="296" height="36" fill="#fff"/>
+<text x="795" y="473" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Solicita inferencia cuando se habilita</text>
+<text x="795" y="488" text-anchor="middle" font-size="12" font-weight="normal" fill="#404040">[Identidad de inferencia separada]</text>
+<path d="M480 440 V560" fill="none" stroke="#828282" marker-end="url(#arrow)"/><rect x="398" y="489" width="164" height="20" fill="#fff"/><text x="480" y="502" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta documentación</text><rect x="355" y="560" width="250" height="120" rx="12" fill="#8C8496" stroke="#736782"/><text x="480" y="590" text-anchor="middle" font-size="15" font-weight="bold" fill="#fff">AWS Knowledge MCP Server</text>
+<text x="480" y="610" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="480" y="636" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Recuperación de documentación</text>
+<text x="480" y="652" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">oficial AWS</text>
+</g>
+</svg>

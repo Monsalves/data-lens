@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1180" viewBox="0 0 1920 1180" font-family="Arial,Helvetica,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M0 2 L12 6 L0 10 Z" fill="#828282"/></marker></defs>
+<rect width="1920" height="1180" fill="#fff"/>
+<g transform="translate(0,-40)">
+<rect x="350" y="250" width="1210" height="940" rx="12" fill="none" stroke="#666666" stroke-dasharray="8 4"/>
+<text x="365" y="1160" text-anchor="start" font-size="16" font-weight="bold" fill="#333">Backend</text>
+<text x="365" y="1178" text-anchor="start" font-size="12" font-weight="normal" fill="#333">[Contenedor: Python / FastAPI / Uvicorn]</text>
+<polyline points="912,190 912,280" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="912.5,390 912.5,465" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1035,348 1160,348 1160,550 1275,550" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1035,310 1275,310" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1035,377 1110,377 1110,989 1275,989" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="770,500 507.5,500 507.5,660" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="770,559 660,559 660,887.5 630,887.5" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="912.5,590 912.5,815 876,815 876,860" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1055,565 1215,565 1215,585 1275,585" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1055,584 1215,584 1215,1056 1275,1056" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="802.5,970 802.5,1030" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1397.5,390 1397.5,530" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1397.5,970 1397.5,640" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="770,477.5 120,477.5 120,775" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="385,715 275,715 275,805 225,805" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="385,915 295,915 295,865 225,865" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="802.5,1140 802.5,1149 120,1149 120,895" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1520,585 1680,585" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1520,1025 1600,1025 1600,1005 1680,1005" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="772" y="65" width="280" height="125" rx="4" fill="#23A2D9" stroke="#0E7DAD"/>
+<path d="M772 88 H1052" stroke="#0E7DAD"/>
+<text x="912" y="115.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Frontend</text>
+<text x="912" y="131.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Contenedor: React / TypeScript / Vite</text>
+<text x="912" y="147.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">(SPA)]</text>
+<text x="912" y="163.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Configura diagnósticos, consulta</text><text x="912" y="179.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">resultados e historial</text>
+<rect x="15" y="775" width="210" height="120" rx="9" fill="#8C8496" stroke="#736782"/>
+<text x="120" y="823" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Cuenta AWS evaluada</text>
+<text x="120" y="839" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="120" y="855" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Recursos RAG y configuraciones</text>
+<path d="M1680 525 Q1790 495 1900 525 V620 Q1790 650 1680 620 Z" fill="#23A2D9" stroke="#0E7DAD"/><ellipse cx="1790" cy="525" rx="110" ry="15" fill="#23A2D9" stroke="#0E7DAD"/>
+<text x="1790" y="560.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MongoDB</text>
+<text x="1790" y="576.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Contenedor: BSON]</text>
+<text x="1790" y="592.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Diagnósticos, evidencias y</text>
+<text x="1790" y="608.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff" >recomendaciones vinculadas</text>
+<rect x="1680" y="970" width="220" height="110" rx="9" fill="#8C8496" stroke="#736782"/>
+<text x="1790" y="1013" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Amazon Bedrock</text>
+<text x="1790" y="1029" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="1790" y="1045" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Inferencia generativa</text>
+<rect x="790" y="280" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="912.5" y="315" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">API REST</text>
+<text x="912.5" y="331" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: FastAPI / Pydantic]</text>
+<text x="912.5" y="347" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Contratos API, validación y control de</text>
+<text x="912.5" y="363" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">acceso</text>
+<rect x="770" y="465" width="285" height="125" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="912.5" y="507.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Orquestador</text>
+<text x="912.5" y="523.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python / worker]</text>
+<text x="912.5" y="539.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Coordina diagnósticos, identidad</text>
+<text x="912.5" y="555.5" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">de acceso y selección</text>
+<rect x="385" y="660" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="507.5" y="703" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Descubrimiento</text>
+<text x="507.5" y="719" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python / Boto3]</text>
+<text x="507.5" y="735" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Inventario, relaciones y</text><text x="507.5" y="751" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">asociaciones</text>
+<rect x="385" y="860" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="507.5" y="895" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Topología</text>
+<text x="507.5" y="911" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python / Boto3]</text>
+<text x="507.5" y="935" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Delimita recursos y dependencias</text>
+<rect x="680" y="860" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="802.5" y="895" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Motor de indicadores</text>
+<text x="802.5" y="911" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python]</text>
+<text x="802.5" y="935" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Calcula indicadores deterministas</text>
+<rect x="680" y="1030" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="802.5" y="1073" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Evaluadores y lector AWS</text>
+<text x="802.5" y="1089" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Boto3 / Botocore]</text>
+<text x="802.5" y="1105" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Consultas de solo lectura y</text><text x="802.5" y="1121" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">minimización de evidencia</text>
+<rect x="1275" y="530" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="1397.5" y="565" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Repositorio de escaneos</text>
+<text x="1397.5" y="581" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: PyMongo]</text>
+<text x="1397.5" y="597" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Conserva y recupera diagnósticos</text>
+<text x="1397.5" y="613" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43" >y recomendaciones vinculadas</text>
+<rect x="1275" y="280" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="1397.5" y="323" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Generador de reportes</text>
+<text x="1397.5" y="339" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python / JSON / HTML]</text>
+<text x="1397.5" y="355" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Recupera y exporta resultados</text>
+<rect x="1275" y="970" width="245" height="110" rx="9" fill="#63BEF2" stroke="#2086C9"/>
+<text x="1397.5" y="995" text-anchor="middle" font-size="16" font-weight="bold" fill="#102A43">Recomendador IA</text>
+<text x="1397.5" y="1011" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">[Componente: Python / Boto3]</text>
+<text x="1397.5" y="1037" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">Sanea contexto, guía consultas</text>
+<text x="1397.5" y="1053" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43" >documentales, orquesta inferencia</text><text x="1397.5" y="1069" text-anchor="middle" font-size="12" font-weight="normal" fill="#102A43">y valida salida</text>
+<rect x="946.2" y="205" width="99.60000000000001" height="31" fill="#fff"/>
+<text x="996" y="218" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consume API</text>
+<rect x="782.2" y="415" width="259.6" height="17" fill="#fff"/>
+<text x="912" y="428" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Inicia diagnóstico / confirma selección</text>
+<rect x="1032.4" y="319" width="125.2" height="17" fill="#fff"/>
+<text x="1095" y="332" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta historial</text>
+<rect x="1081" y="284" width="138" height="17" fill="#fff"/>
+<text x="1150" y="297" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Solicita exportación</text>
+<rect x="990" y="741" width="140" height="17" fill="#fff"/>
+<text x="1060" y="754" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Solicita IA posterior</text>
+<rect x="476.4" y="555" width="61.2" height="17" fill="#fff"/>
+<text x="507" y="568" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Descubre</text>
+<rect x="572.4" y="788" width="61.2" height="17" fill="#fff"/>
+<text x="603" y="801" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Delimita</text>
+<rect x="899.2" y="722" width="131.60000000000002" height="17" fill="#fff"/>
+<text x="965" y="735" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Calcula indicadores</text>
+<rect x="1064" y="540" width="198" height="17" fill="#fff"/>
+<text x="1163" y="553" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Guarda diagnóstico técnico</text>
+<rect x="1107.8" y="899" width="144.4" height="17" fill="#fff"/>
+<text x="1180" y="912" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Solicita IA si se habilita</text>
+<rect x="749" y="982" width="106" height="17" fill="#fff"/>
+<text x="802" y="995" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Evalúa recursos</text>
+<rect x="1332.2" y="445" width="131.60000000000002" height="17" fill="#fff"/>
+<text x="1398" y="458" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Recupera resultados</text>
+<rect x="1297" y="789" width="202" height="17" fill="#fff"/>
+<text x="1398" y="802" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Recupera evidencia / guarda IA</text>
+<rect x="333.4" y="452" width="93.2" height="31" fill="#fff"/>
+<text x="380" y="465" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Verifica identidad</text>
+<rect x="253.4" y="737" width="61.2" height="31" fill="#fff"/>
+<text x="284" y="750" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta</text>
+<rect x="269.4" y="931" width="61.2" height="31" fill="#fff"/>
+<text x="300" y="944" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta</text>
+<rect x="458.2" y="1116" width="163.60000000000002" height="31" fill="#fff"/>
+<text x="540" y="1129" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta en solo lectura</text>
+<rect x="1549.4" y="536" width="93.2" height="31" fill="#fff"/>
+<text x="1596" y="549" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Lee y escribe</text>
+<rect x="1522" y="1037" width="153" height="31" fill="#fff"/>
+<text x="1597" y="1050" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Invoca con identidad</text><text x="1597" y="1064" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">separada</text>
+<path d="M1520 997.5 H1610 V830 H1680" fill="none" stroke="#828282" marker-end="url(#arrow)"/><rect x="1521" y="892" width="178" height="20" fill="#fff"/><text x="1610" y="905" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta mediante cliente MCP</text><rect x="1680" y="775" width="220" height="110" rx="12" fill="#8C8496" stroke="#736782"/><text x="1790" y="799" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">AWS Knowledge</text>
+<text x="1790" y="817" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MCP Server</text>
+<text x="1790" y="835" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="1790" y="859" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Documentación técnica oficial</text>
+</g>
+</svg>

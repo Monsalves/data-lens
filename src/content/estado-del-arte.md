@@ -1,7 +1,7 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.3.1"
+version: "0.4"
 date: "2026-12-09"
 ---
 
@@ -85,7 +85,7 @@ Representan la información en tablas. Cada fila representa un registro, cada co
 
 La relación entre ambas tablas permite conocer los pedidos de Ana sin repetir su nombre y ciudad en cada venta. La normalización busca evitar duplicaciones innecesarias y anomalías de actualización. Si Ana cambia de ciudad, se actualiza el registro del cliente en lugar de modificar todos sus pedidos. La desnormalización puede utilizarse deliberadamente para optimizar determinadas lecturas, a cambio de gestionar información redundante.
 
-**Ventajas:** integridad referencial, transacciones, consultas flexibles y un modelo conocido. **Limitaciones:** evolución del esquema y relaciones muy complejas pueden exigir planificación; repartir escrituras y operaciones entre múltiples nodos requiere mecanismos adicionales. No es una limitación absoluta de SQL: existen arquitecturas relacionales distribuidas. [29–30, 36]
+Los sistemas relacionales también pueden distribuirse horizontalmente mediante arquitecturas específicas. [29–30, 36]
 
 #### Bases de datos documentales
 
@@ -93,7 +93,7 @@ Guardan documentos, frecuentemente con una estructura semejante a JSON. Un docum
 
 Por ejemplo, un catálogo puede guardar un teléfono con memoria, pantalla y batería, y una chaqueta con talla, material y color. Un modelo documental evita tener que crear muchas columnas vacías o tablas auxiliares para cada categoría. Sin embargo, un documento no tiene por qué contener todo: si una entidad cambia de forma independiente o se comparte ampliamente, puede convenir mantener referencias.
 
-**Ventajas:** facilidad para representar objetos anidados y datos heterogéneos; acceso a información relacionada en una sola lectura cuando se diseña adecuadamente. **Limitaciones:** el esquema flexible no elimina la necesidad de validación; duplicar información puede complicar las actualizaciones y ciertas consultas entre colecciones. MongoDB admite transacciones y referencias; estas capacidades deben evaluarse según el patrón de uso. [31]
+MongoDB admite transacciones y referencias; el diseño debe ajustarse al patrón de uso. [31]
 
 #### Clave-valor y bases en memoria
 
@@ -101,25 +101,25 @@ El acceso básico se realiza mediante una clave que identifica un valor. En la t
 
 Redis y Valkey mantienen principalmente datos en memoria para reducir el tiempo de acceso y admiten estructuras como listas, conjuntos o hashes. Redis puede conservar información mediante snapshots y registros de operaciones si se configura la persistencia. Memcached se orienta a caché y no es un almacén durable equivalente a un DBMS persistente. DynamoDB, en cambio, es un servicio persistente distribuido cuya clave de partición influye en la distribución de carga.
 
-**Ventajas:** acceso por clave eficiente, útil para sesiones, contadores y datos consultados frecuentemente. **Limitaciones:** patrones de búsqueda no previstos pueden necesitar índices o cambios de diseño; la memoria es un recurso finito y la persistencia de sistemas en memoria debe configurarse. Una caché no debería convertirse accidentalmente en la única fuente de información crítica. [1, 32]
+Una caché no debería convertirse accidentalmente en la única fuente de información crítica. [1, 32]
 
 #### Columnas anchas y datos distribuidos
 
 Apache Cassandra organiza tablas distribuidas mediante claves de partición y, cuando corresponde, columnas de ordenamiento dentro de la partición. El diseño parte de las consultas que se espera realizar: por ejemplo, recuperar los eventos de un dispositivo de una fecha determinada. Las mismas entidades pueden representarse en varias tablas para atender consultas distintas.
 
-**Ventajas:** distribución de datos y escalabilidad para patrones conocidos, especialmente eventos y escrituras sostenidas. **Limitaciones:** no está pensado para reproducir las uniones relacionales generales; una mala clave de partición puede concentrar carga y la duplicación exige coordinación. La consistencia de las operaciones depende de la configuración y del modelo. Una base de columnas anchas no es lo mismo que una base analítica columnar. [33]
+La consistencia depende de la configuración; las columnas anchas no son equivalentes al almacenamiento analítico columnar. [33]
 
 #### Bases de datos de grafos
 
 Representan entidades como nodos y relaciones explícitas entre ellos. En un modelo de propiedades, un nodo Cliente puede estar relacionado con una Cuenta y una Dirección. Un sistema antifraude podría explorar si varias cuentas comparten identificadores, direcciones u otros vínculos. En un grafo RDF, la información se expresa mediante triples sujeto, predicado y objeto; sus interfaces y semántica difieren de las de un grafo de propiedades.
 
-**Ventajas:** las relaciones complejas y recorridos de varios saltos se expresan de forma natural. **Limitaciones:** no siempre aporta beneficios a consultas tabulares simples; exige modelar relaciones y evaluar el costo de los recorridos. Neo4j es un referente de grafos de propiedades; Neptune ofrece modelos de grafos con interfaces específicas. [34]
+Neo4j y Neptune ilustran alternativas con interfaces de grafos diferentes. [34]
 
 #### Bases de series temporales
 
 Organizan mediciones asociadas a un instante, normalmente con identificadores o atributos del origen. En una fábrica, cada sensor puede registrar temperatura, presión y estado cada minuto. Las consultas suelen calcular promedios por intervalo, detectar cambios o recuperar mediciones dentro de una ventana temporal.
 
-**Ventajas:** modelos y mecanismos adaptados a series de observaciones, agregaciones temporales y políticas de conservación. **Limitaciones:** la cardinalidad de atributos, el volumen, las escrituras tardías y la retención pueden afectar costos y rendimiento; no siempre es la opción más natural para relaciones empresariales complejas. InfluxDB es un ejemplo y sus capacidades varían por generación del producto. [35]
+Las capacidades de InfluxDB varían por generación del producto. [35]
 
 #### Bases analíticas columnares
 
@@ -129,7 +129,7 @@ Un motor columnar agrupa físicamente los valores de una columna o bloques colum
 | --- | --- |
 | P101, C01, 35.000; P102, C01, 12.000; P103, C02, 20.000 | Pedidos: P101, P102, P103; Clientes: C01, C01, C02; Totales: 35.000, 12.000, 20.000 |
 
-**Ventajas:** agregaciones, exploración y análisis sobre muchas filas y pocas columnas. **Limitaciones:** las actualizaciones puntuales frecuentes y ciertas transacciones no son su carga principal; la ventaja depende del diseño, volumen y tipo de consulta. ClickHouse es un DBMS SQL analítico columnar, mientras que Redshift es un data warehouse administrado por AWS. [36]
+ClickHouse es un DBMS SQL analítico; Redshift es un data warehouse administrado. [36]
 
 #### Almacenamiento e índices vectoriales
 
@@ -137,13 +137,27 @@ Un embedding es una representación numérica generada por un modelo a partir de
 
 La búsqueda exacta compara candidatos según la métrica especificada; los índices de vecinos aproximados (por ejemplo HNSW o IVFFlat cuando el motor los admite) pueden reducir el costo o latencia a cambio de compromisos en recuperación y recursos. La métrica y las dimensiones deben ser compatibles con el modelo de embeddings utilizado. Los filtros de metadatos pueden restringir la recuperación a un ámbito autorizado.
 
-**Ventajas:** búsqueda semántica, recomendaciones y recuperación para RAG. **Limitaciones:** semejanza no implica verdad ni autorización; deben mantenerse actualizados los índices, metadatos y embeddings, y medirse la calidad de recuperación. Una extensión como pgvector permite incorporar vectores a PostgreSQL sin desplegar necesariamente otro motor. OpenSearch combina capacidades de búsqueda textual y vectorial; también existen sistemas especializados. [37–38]
+pgvector añade capacidades vectoriales a PostgreSQL; OpenSearch combina búsqueda textual y vectorial. [37–38]
 
 #### SQL distribuido
 
 Mantiene interfaces SQL y garantías transaccionales definidas mientras distribuye datos o procesamiento entre nodos. En una empresa con operaciones en varias ubicaciones, un sistema distribuido puede ayudar a repartir carga o tolerar fallos, según su arquitectura. Las operaciones que abarcan varias particiones requieren coordinación y los fallos de red pueden afectar tiempos de respuesta o disponibilidad.
 
-**Ventajas:** combina un modelo relacional con posibilidades de distribución horizontal. **Limitaciones:** mayor complejidad de diseño, coordinación, latencia y compatibilidad SQL según motor. TiDB utiliza una arquitectura propia de capas SQL y almacenamiento distribuido; se desarrolla en el anexo A. Aurora DSQL es otro referente administrado, no una instalación de PostgreSQL ni un equivalente de todas las funciones de TiDB. [1, 24–26]
+TiDB y Aurora DSQL son ejemplos de arquitecturas distintas; el anexo A desarrolla TiDB. [1, 24–26]
+
+#### Ventajas y limitaciones por modelo
+
+| Modelo | Ventajas | Limitaciones |
+| --- | --- | --- |
+| Relacional | Integridad referencial, transacciones y consultas flexibles. | Evolución del esquema y distribución de escrituras requieren diseño. [29–30, 36] |
+| Documental | Objetos anidados, atributos heterogéneos y lecturas agrupadas. | Validación, duplicación, actualizaciones y referencias. [31] |
+| Clave-valor y en memoria | Acceso eficiente por clave; sesiones, contadores y caché. | Consultas no previstas, memoria, expiración y durabilidad. [1, 32] |
+| Columnas anchas | Distribución de datos y escrituras sostenidas por partición. | Sin joins generales; claves desbalanceadas y duplicación. [33] |
+| Grafos | Recorridos y relaciones de varios saltos. | Modelado de relaciones y costo de recorridos; no siempre aporta a consultas simples. [34] |
+| Series temporales | Agregaciones temporales y políticas de conservación. | Cardinalidad, volumen, retención y escrituras tardías. [35] |
+| Analítico columnar | Agregaciones sobre muchas filas, lectura selectiva y compresión. | No optimizado necesariamente para actualizaciones puntuales frecuentes. [36] |
+| Vectorial | Similitud semántica y recuperación para RAG. | Similitud no implica verdad ni autorización; actualización y evaluación del índice. [37–38] |
+| SQL distribuido | SQL y transacciones con posibilidades de distribución horizontal. | Coordinación, latencia, operación y compatibilidad SQL. [1, 24–26] |
 
 ### 1.4. Comparación de motores y tecnologías concretas
 
@@ -486,7 +500,7 @@ Las herramientas de mercado no resuelven todas el mismo problema. La siguiente c
 
 AWS Resource Explorer, Config, Security Hub y CloudWatch aportan inventario, configuración, hallazgos y observabilidad. DataHub y OpenLineage son referencias complementarias de metadatos y linaje. La diferenciación propuesta de Data Lens es su foco acotado en la capa de datos de soluciones IA existentes y la trazabilidad entre evidencia técnica, medición y recomendación. Esto no acredita superioridad sobre otras herramientas. [18–23]
 
-## 9. Data Lens: de la investigación al diagnóstico
+## 9. Data Lens: diagnóstico, diseño y funcionamiento
 
 Data Lens propone apoyar el diagnóstico técnico de la capa de datos de soluciones de IA existentes. El primer alcance se centra en soluciones RAG sobre AWS, no en un inventario universal de toda base de datos o arquitectura cloud.
 
@@ -510,15 +524,120 @@ El proceso parte de los riesgos y necesidades descritos en la investigación, ut
 
 Las métricas son una operacionalización propia de buenas prácticas. Por ejemplo, identificar ausencia de metadatos adicionales caracteriza la evidencia disponible; no demuestra necesariamente que el recurso carezca de propietario. La clasificación debe distinguir evidencia insuficiente, aplicabilidad y ausencia de control.
 
-### 9.2. Flujo objetivo
+### 9.2. Diseño de la solución
 
-1. Identificar recursos asociados a una solución RAG mediante consultas autorizadas.
-2. Recuperar configuraciones y evidencias con permisos de solo lectura, evitando contenido innecesario.
-3. Normalizar y medir atributos según el catálogo, conservando procedencia y limitaciones.
-4. Mostrar resultados y relaciones técnicas de los activos.
-5. Proponer recomendaciones fundamentadas al cruzar evidencia con prácticas pertinentes.
+El prototipo se organiza alrededor de dos responsabilidades diferentes: producir un diagnóstico técnico reproducible a partir de evidencias y, de forma opcional, generar recomendaciones mediante inteligencia artificial. El diagnóstico no depende del éxito de la inferencia. La arquitectura que se presenta a continuación corresponde al diseño objetivo consolidado el 9 de diciembre de 2026; no certifica que todos sus componentes estén integrados, desplegados o validados.
 
-La arquitectura objetivo contempla el uso de IA para redactar recomendaciones sustentadas en evidencia y fuentes técnicas. No supone que un modelo pueda verificar automáticamente toda política de una organización. La recuperación documental y la calidad de las recomendaciones requieren validación. Esta guía distingue el diseño de las capacidades comprobadas; no presenta resultados de pruebas ni información de cuentas, clientes o credenciales.
+#### Selección tecnológica
+
+| Capa | Tecnología | Función y motivo de selección |
+| --- | --- | --- |
+| Interfaz | React, TypeScript y Vite | Aplicación web modular para configurar diagnósticos, visualizar indicadores, relaciones e historial. |
+| Backend | Python, FastAPI y Uvicorn | API con contratos de datos y validación; reutilización del núcleo de descubrimiento y evaluación en Python. |
+| Persistencia | MongoDB | Conserva diagnósticos y evidencias de estructuras heterogéneas, resultados y recomendaciones vinculadas. |
+| Acceso a AWS | Boto3 y Botocore | Consulta autorizada de configuraciones y metadatos de servicios AWS. |
+| Inferencia | Amazon Bedrock | Acceso administrado a modelos de lenguaje para generación opcional de recomendaciones. |
+| Recuperación documental | AWS Knowledge MCP Server | Consultas a documentación técnica oficial mediante un cliente integrado en el backend. |
+| Alojamiento objetivo | Amazon EC2, Linux y Nginx | Despliegue acotado a las necesidades del prototipo, con acceso web mediante HTTPS. |
+
+La selección de FastAPI, React, MongoDB, Bedrock y EC2 responde a una evaluación técnica de alternativas considerando requisitos, compatibilidad, operación, mantenimiento y restricciones del proyecto. No es un benchmark ni una afirmación de superioridad universal. MongoDB, por ejemplo, se eligió por su capacidad de persistir diagnósticos documentales heterogéneos; ello no significa que Data Lens evalúe motores MongoDB en su alcance actual.
+
+### 9.3. Arquitectura de software
+
+#### Contexto del sistema (C4, nivel 1)
+
+El usuario es un consultor técnico que configura y consulta diagnósticos. Data Lens interactúa con la cuenta AWS evaluada para recuperar evidencia autorizada de solo lectura. Amazon Bedrock aporta inferencia opcional mediante una identidad diferenciada de la utilizada para diagnosticar. AWS Knowledge MCP Server es un sistema externo para recuperar documentación pública, no para acceder a la cuenta evaluada.
+
+![Figura 7. Diagrama de contexto del prototipo (C4, nivel 1)](/data-lens/estado-del-arte/figuras/f04-c4-contexto-v1.1.svg)
+
+*Figura 7. Diagrama de contexto del prototipo (C4, nivel 1). Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f04-c4-contexto-v1.1.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f04-c4-contexto-v1.1.drawio).
+
+#### Contenedores (C4, nivel 2)
+
+La arquitectura lógica contiene tres contenedores: frontend, backend y MongoDB. La interfaz consume la API; el backend coordina operaciones y persiste resultados. El cliente MCP forma parte del backend, no es un cuarto contenedor independiente.
+
+![Figura 8. Diagrama de contenedores del prototipo (C4, nivel 2)](/data-lens/estado-del-arte/figuras/f05-c4-contenedores-v1.1.svg)
+
+*Figura 8. Diagrama de contenedores del prototipo (C4, nivel 2). Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f05-c4-contenedores-v1.1.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f05-c4-contenedores-v1.1.drawio).
+
+#### Componentes internos del backend (C4, nivel 3)
+
+El backend separa las responsabilidades para que la recopilación de evidencia, cálculo de indicadores, persistencia y generación de recomendaciones puedan evolucionar sin confundirse entre sí.
+
+| Componente | Responsabilidad |
+| --- | --- |
+| API REST | Validar solicitudes, contratos y acceso. |
+| Orquestador | Coordinar el diagnóstico, identidad y selección de recursos. |
+| Descubrimiento | Inventariar recursos e identificar relaciones explícitas y sugeridas. |
+| Topología | Delimitar las dependencias del alcance seleccionado. |
+| Motor de indicadores | Calcular las mediciones deterministas. |
+| Evaluadores y lector AWS | Recuperar evidencia mediante operaciones autorizadas y minimizar los datos consultados. |
+| Repositorio de escaneos | Persistir y recuperar diagnósticos, evidencias y resultados asociados. |
+| Generador de reportes | Estructurar resultados para consulta y presentación. |
+| Recomendador | Preparar evidencia saneada, orientar consultas documentales, coordinar inferencia y validar la salida. |
+
+![Figura 9. Diagrama de componentes del backend (C4, nivel 3)](/data-lens/estado-del-arte/figuras/f06-c4-componentes-v1.1.svg)
+
+*Figura 9. Diagrama de componentes del backend (C4, nivel 3). Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f06-c4-componentes-v1.1.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f06-c4-componentes-v1.1.drawio).
+
+La separación entre componentes permite incorporar nuevas evaluaciones sin exigir que la IA sea responsable del cálculo de los indicadores. Los hechos observados y sus limitaciones permanecen diferenciados de las interpretaciones generadas posteriormente.
+
+### 9.4. Arquitectura de despliegue objetivo en AWS
+
+Se propone una instancia EC2 con Linux, frontend compilado, Nginx para el acceso HTTPS, backend y worker, y MongoDB. La cuenta evaluada es un límite de confianza distinto: la identidad de diagnóstico utiliza una política específica de solo lectura. El servicio de inferencia y el acceso documental tienen responsabilidades independientes.
+
+![Figura 10. Arquitectura de despliegue objetivo del prototipo en AWS](/data-lens/estado-del-arte/figuras/f07-despliegue-aws-v1.1.svg)
+
+*Figura 10. Arquitectura de despliegue objetivo del prototipo en AWS. Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f07-despliegue-aws-v1.1.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f07-despliegue-aws-v1.1.drawio).
+
+El esquema privilegia la simplicidad de alojamiento del MVP. Una EC2 única introduce un punto de fallo y requiere proteger la persistencia, accesos, respaldos y operación; no representa una arquitectura de producción de alta disponibilidad. No debe interpretarse que todos los recursos dibujados están necesariamente presentes en cada solución RAG.
+
+### 9.5. Funcionamiento del diagnóstico
+
+El consultor registra una conexión autorizada, inicia el descubrimiento y selecciona las soluciones que desea evaluar. El sistema identifica recursos y relaciones; las asociaciones sugeridas deben poder revisarse antes de incorporarse al alcance. Una vez delimitada la topología, se recuperan evidencias de configuración y operación y se calculan las 18 mediciones.
+
+![Figura 11. Flujo del diagnóstico técnico](/data-lens/estado-del-arte/figuras/f08-flujo-diagnostico-v1.0.svg)
+
+*Figura 11. Flujo del diagnóstico técnico. Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f08-flujo-diagnostico-v1.0.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f08-flujo-diagnostico-v1.0.drawio).
+
+| Etapa | Resultado esperado |
+| --- | --- |
+| Conexión y descubrimiento | Identidad autorizada e inventario de recursos y relaciones. |
+| Selección y topología | Alcance explícito y dependencias delimitadas. |
+| Evaluación | Indicadores, evidencias, procedencia y limitaciones. |
+| Persistencia | Diagnóstico conservado y consultable antes de ejecutar IA. |
+| Recomendaciones opcionales | Resultado generado y vinculado al diagnóstico, si se solicita. |
+| Consulta | Reporte, indicadores, evidencias, recursos e historial. |
+
+Un diagnóstico con evidencia insuficiente no equivale automáticamente a un recurso inseguro o incumplidor. Los resultados deben conservar el significado de sus estados de disponibilidad y aplicabilidad. Si la generación de recomendaciones falla, el diagnóstico persistido continúa disponible y la inferencia puede solicitarse o reintentarse posteriormente, sin alterar los resultados originales.
+
+### 9.6. Diseño del mecanismo de recomendaciones
+
+En lugar de depender exclusivamente de un corpus estático de respuestas, el diseño contempla una recuperación documental guiada por las mediciones. Las investigaciones anteriores se aprovechan para orientar qué temas, servicios y buenas prácticas consultar, no para reemplazar la evidencia real de cada diagnóstico. [47–49]
+
+![Figura 12. Mecanismo de recomendaciones mediante recuperación documental guiada por mediciones](/data-lens/estado-del-arte/figuras/f09-diseno-recomendador-v1.0.svg)
+
+*Figura 12. Mecanismo de recomendaciones mediante recuperación documental guiada por mediciones. Elaboración propia, reutilizada del diseño arquitectónico del proyecto de título; representación del diseño objetivo.* [Ampliar SVG](/data-lens/estado-del-arte/figuras/f09-diseno-recomendador-v1.0.svg) · [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/f09-diseno-recomendador-v1.0.drawio).
+
+El backend selecciona y sanea la evidencia pertinente, añade guías de consulta y envía el contexto al modelo en Bedrock. El modelo puede solicitar búsquedas o lecturas documentales mediante herramientas. Es el cliente MCP del backend quien comprueba y ejecuta esas solicitudes y devuelve los resultados al modelo; Bedrock no establece una conexión directa con el servidor MCP.
+
+| Actor o componente | Qué hace | Límite |
+| --- | --- | --- |
+| Motor de diagnóstico | Calcula indicadores y conserva evidencia. | No delega la medición al LLM. |
+| Recomendador | Prepara contexto, guías y contrato de salida; valida y registra la respuesta. | No modifica los valores persistidos del diagnóstico. |
+| Modelo en Bedrock | Interpreta evidencia y solicita consultas pertinentes. | No ejecuta directamente las herramientas MCP ni acciones en la cuenta. |
+| Cliente MCP del backend | Verifica argumentos y ejecuta consultas documentales autorizadas. | No envía credenciales, identificadores de cliente ni evidencia sensible al servidor documental. |
+| AWS Knowledge MCP Server | Recupera documentación pública de AWS. | No realiza el diagnóstico ni accede a recursos de la cuenta evaluada. |
+
+Por ejemplo, si el diagnóstico identifica cifrado en reposo mediante una clave administrada por AWS, el mecanismo puede consultar prácticas de administración de claves y distinguirlas de los requisitos específicos del caso. No debe declarar un incumplimiento únicamente por no utilizar una clave administrada por el cliente. La recomendación debe referir la medición, su evidencia, el contexto de aplicación y las fuentes realmente recuperadas.
+
+La validación estructural de una salida no demuestra su corrección semántica. Deben comprobarse la correspondencia entre evidencia y afirmaciones, pertinencia de la práctica, referencias, restricciones de acceso, manejo de errores, costo y latencia.
+
+### 9.7. Alcance y estado del diseño
+
+Los diagramas reproducen las versiones consolidadas del diseño del proyecto de título: F04–F07 v1.1 y F08–F09 v1.0. Son representaciones objetivo, no una certificación de la implementación final. La integración del mecanismo MCP, los recorridos de generación opcional y la validación técnica y semántica deben comprobarse con el código integrado y escenarios controlados. Esta edición no realiza una auditoría nueva de la implementación.
+
+La guía conserva únicamente información arquitectónica general y material didáctico; excluye credenciales, datos de cuentas, clientes, evidencias de diagnósticos reales y antecedentes internos de revisión académica.
 
 ## Anexo A. Investigación complementaria: TiDB
 
@@ -600,5 +719,9 @@ Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de 
 44. AWS. [Scaling and high availability in Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/scaling-ha.html).
 45. AWS. [Multi-AZ DB instance deployments](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html).
 46. AWS. [Aurora availability and durability](https://docs.aws.amazon.com/rds/latest/auroraextendedcontent/aurora-features-availability.html).
+
+47. AWS. [AWS Knowledge MCP Server generally available](https://aws.amazon.com/about-aws/whats-new/2025/10/aws-knowledge-mcp-server-generally-available/).
+48. AWS Labs. [AWS Knowledge MCP Server](https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server).
+49. AWS. [Client-side tool use in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html).
 
 **Nota de alcance editorial:** edición de consulta ampliada, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.

@@ -41,7 +41,7 @@ const next=index>=0&&index<chapters.length-1?chapters[index+1]:null;
     <h1>{title}</h1>
     {slug==='inicio'&&<p class="research-subtitle">Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.</p>}
     {full&&<p class="research-subtitle">Documento completo · Fundamentos tecnológicos y gobernanza de datos para IA</p>}
-    <p class="research-meta">Edición 0.3.1 · Diciembre de 2026</p>
+    <p class="research-meta">Edición 0.4 · Diciembre de 2026</p>
     {full&&<div class="research-actions"><button id="doc-print" type="button">Imprimir / guardar como PDF</button></div>}
    </header>
    {full&&<div class="research-print-toc"><h2>Contenido</h2><ol>{headings.filter(h=>h.depth===2).map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></div>}

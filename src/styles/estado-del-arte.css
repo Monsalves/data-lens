@@ -101,7 +101,7 @@ body.research-body{
  #doc-content tr{break-inside:avoid;page-break-inside:avoid}
  #doc-content td img{width:22px;height:22px;margin-right:4px}
  #doc-content blockquote{break-inside:avoid}
- #doc-content img[src*="/figuras/"]{max-height:85mm;object-fit:contain}
+ #doc-content img[src*="/figuras/"]{max-height:175mm;object-fit:contain}
  #doc-content p:has(> img[src*="/figuras/"]){break-after:avoid}
  #doc-content a[href$=".drawio"]{display:none}
  .research-table-scroll{overflow:visible;max-width:none;margin:0}

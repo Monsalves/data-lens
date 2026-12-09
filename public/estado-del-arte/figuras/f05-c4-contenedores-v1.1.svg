@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="915" viewBox="0 0 1210 915" font-family="Arial,Helvetica,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 2 L12 6 L0 10 Z" fill="#828282"/></marker></defs>
+<rect width="1210" height="915" fill="#fff"/>
+<g transform="translate(0,-35)">
+<rect x="350" y="315" width="510" height="610" rx="12" fill="none" stroke="#666666" stroke-dasharray="8 4"/>
+<text x="363" y="891" text-anchor="start" font-size="16" font-weight="bold" fill="#333333">Prototipo de diagnóstico técnico</text>
+<text x="363" y="909" text-anchor="start" font-size="12" font-weight="normal" fill="#333333">[Sistema de software]</text>
+<circle cx="605" cy="81" r="36" fill="#083F75" stroke="#06315C"/>
+<rect x="505" y="109" width="200" height="116" rx="12" fill="#083F75" stroke="#06315C"/>
+<text x="605" y="145" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Consultor técnico</text>
+<text x="605" y="164" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Persona]</text>
+<text x="605" y="187" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Realiza y consulta</text><text x="605" y="202" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">diagnósticos técnicos</text>
+<rect x="465" y="350" width="280" height="155" rx="4" fill="#23A2D9" stroke="#118ACD"/>
+<path d="M465 375 H745" stroke="#0E7DAD" fill="none"/>
+<circle cx="477" cy="363" r="3" fill="#fff"/><circle cx="487" cy="363" r="3" fill="#fff"/><circle cx="497" cy="363" r="3" fill="#fff"/>
+<text x="605" y="408" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Frontend</text>
+<text x="605" y="430" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Contenedor: React / TypeScript /</text>
+<text x="605" y="446" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Vite (SPA)]</text>
+<text x="605" y="471" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Configuración, resultados, historial</text><text x="605" y="487" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">y recomendaciones</text>
+<rect x="465" y="580" width="280" height="120" rx="12" fill="#23A2D9" stroke="#0E7DAD"/>
+<text x="605" y="610" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Backend</text>
+<text x="605" y="630" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Contenedor: Python / FastAPI / Uvicorn]</text>
+<text x="605" y="654" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Diagnóstico, recomendaciones</text>
+<text x="605" y="670" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">opcionales y cliente MCP</text>
+<path d="M465 780 Q605 750 745 780 V865 Q605 895 465 865 Z" fill="#23A2D9" stroke="#0E7DAD"/>
+<ellipse cx="605" cy="780" rx="140" ry="15" fill="#23A2D9" stroke="#0E7DAD"/>
+<text x="605" y="812" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MongoDB</text>
+<text x="605" y="831" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Contenedor: BSON]</text>
+<text x="605" y="852" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Diagnósticos, evidencias y</text><text x="605" y="868" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">recomendaciones vinculadas</text>
+<rect x="20" y="755" width="215" height="120" rx="12" fill="#8C8496" stroke="#736782"/>
+<text x="127.5" y="786" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Cuenta AWS evaluada</text>
+<text x="127.5" y="806" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="127.5" y="829" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Configuraciones, metadatos</text>
+<text x="127.5" y="845" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">e información operativa RAG</text>
+<rect x="975" y="755" width="215" height="120" rx="12" fill="#8C8496" stroke="#736782"/>
+<text x="1082.5" y="786" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Amazon Bedrock</text>
+<text x="1082.5" y="806" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="1082.5" y="829" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Servicio de inferencia generativa</text>
+<path d="M605 225 V350" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="525" y="253" width="160" height="22" fill="#fff"/><text x="605" y="266" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Usa la aplicación</text>
+<path d="M605 505 V580" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="537.5" y="523" width="135" height="22" fill="#fff"/><text x="605" y="536" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consume API</text>
+<path d="M605 700 V765" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="483" y="713" width="244" height="22" fill="#fff"/><text x="605" y="726" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Persiste y recupera diagnósticos</text>
+<path d="M465 640 H127.5 V755" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="22.5" y="679" width="210" height="22" fill="#fff"/><text x="127.5" y="692" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta en solo lectura</text>
+<path d="M745 640 H1082.5 V755" fill="none" stroke="#828282" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="975" y="679" width="215" height="22" fill="#fff"/><text x="1082.5" y="692" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Solicita inferencia opcional</text>
+<path d="M745 600.4 H920 V450 H975" fill="none" stroke="#828282" marker-end="url(#arrow)"/><rect x="780" y="580" width="148" height="20" fill="#fff"/><text x="854" y="593" text-anchor="middle" font-size="12" font-weight="bold" fill="#404040">Consulta documentación</text><rect x="975" y="390" width="215" height="120" rx="12" fill="#8C8496" stroke="#736782"/><text x="1082.5" y="419" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">AWS Knowledge</text>
+<text x="1082.5" y="437" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MCP Server</text>
+<text x="1082.5" y="455" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">[Sistema externo]</text>
+<text x="1082.5" y="479" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">Búsqueda y lectura de</text>
+<text x="1082.5" y="495" text-anchor="middle" font-size="12" font-weight="normal" fill="#fff">documentación AWS</text>
+</g>
+</svg>
