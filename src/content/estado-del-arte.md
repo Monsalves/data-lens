@@ -1,7 +1,7 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.3"
+version: "0.3.1"
 date: "2026-12-09"
 ---
 
