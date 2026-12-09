@@ -1,0 +1,6 @@
+---
+import ResearchLayout from '../../components/ResearchLayout.astro';
+import {Content,getHeadings} from '../../content/estado-del-arte.md';
+const headings=await getHeadings();
+---
+<ResearchLayout title="Estado del arte" slug="completo" full headings={headings}><Content /></ResearchLayout>

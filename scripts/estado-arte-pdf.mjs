@@ -29,7 +29,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
 try{
-  const url='http://127.0.0.1:'+server.address().port+base+'estado-del-arte/';
+  const url='http://127.0.0.1:'+server.address().port+base+'estado-del-arte/completo/';
   await new Promise((ok,fail)=>{
     const child=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--no-pdf-header-footer','--print-to-pdf='+pdf,'--virtual-time-budget=3000',url],{stdio:'inherit'});
     const timer=setTimeout(()=>{child.kill('SIGKILL');fail(new Error('PDF rendering timed out'));},60000);

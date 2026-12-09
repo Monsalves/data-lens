@@ -1,0 +1,12 @@
+---
+import ResearchLayout from '../../components/ResearchLayout.astro';
+import {chapters,chapterBySlug} from '../../lib/estado-arte';
+export function getStaticPaths(){
+ return chapters.filter(c=>c.slug!=='inicio').map(c=>({params:{capitulo:c.slug},props:{slug:c.slug,title:c.title}}));
+}
+const {slug,title}=Astro.props;
+const chapter=chapterBySlug(slug)!;
+const Content=chapter.Content;
+const headings=await chapter.getHeadings();
+---
+<ResearchLayout title={title} slug={slug} headings={headings}><Content /></ResearchLayout>

@@ -1,7 +1,7 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.1"
+version: "0.2"
 date: "2026-12-09"
 ---
 
@@ -10,6 +10,12 @@ Esta guía técnica reúne conceptos y tecnologías de datos, desde los fundamen
 ## 1. Fundamentos de la capa de datos
 
 La capa de datos comprende los recursos que almacenan, procesan, transportan, describen y ponen información a disposición de una aplicación. Para entender una arquitectura conviene distinguir el modelo de datos, el motor que lo implementa y el servicio que lo opera.
+
+
+
+![Figura 1. Distinción entre modelo, motor y servicio o despliegue](/data-lens/estado-del-arte/figuras/modelo-motor-servicio.svg)
+
+*Figura 1. Distinción entre modelo, motor y servicio o despliegue. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/modelo-motor-servicio.drawio).
 
 ### 1.1. Tipos de datos
 
@@ -44,6 +50,8 @@ Estas categorías no son excluyentes: PostgreSQL, por ejemplo, puede almacenar J
 
 **OLTP** (procesamiento transaccional) se orienta a operaciones frecuentes sobre pocos registros, como registrar una venta. **OLAP** (procesamiento analítico) se orienta a consultas y agregaciones sobre conjuntos amplios, como calcular ventas por región. **HTAP** combina capacidades transaccionales y analíticas, aunque la arquitectura concreta determina los compromisos de rendimiento y consistencia.
 
+La consistencia, atomicidad, aislamiento y durabilidad (ACID) describen garantías de las transacciones; el alcance concreto depende del motor, la operación y la configuración. La consistencia de lectura, la disponibilidad ante fallos y la tolerancia a particiones también deben considerarse al elegir sistemas distribuidos. No debe suponerse que SQL implica un único modelo de consistencia ni que NoSQL carece de transacciones.
+
 El almacenamiento de objetos conserva archivos como objetos con identificadores y metadatos; el almacenamiento de bloques proporciona volúmenes a sistemas de cómputo; el almacenamiento de archivos ofrece directorios y archivos compartidos. Ninguno constituye por sí mismo un DBMS. Un índice facilita localizar información, pero requiere mantenimiento y puede aumentar costos de escritura o almacenamiento.
 
 ## 2. Gestión de datos en la nube
@@ -60,6 +68,12 @@ La nube no cambia necesariamente el modelo de datos: cambia principalmente la fo
 | Serverless | DynamoDB bajo demanda, Aurora Serverless | Definir acceso, diseño y políticas; capacidad y operación se abstraen en distinta medida según el servicio. |
 
 Serverless no significa que no existan servidores ni que desaparezcan costos o límites. La responsabilidad compartida depende del servicio concreto: delegar mantenimiento no equivale a delegar la clasificación, protección o uso legítimo de los datos. [2]
+
+
+
+![Figura 2. Distribución simplificada de responsabilidades operacionales](/data-lens/estado-del-arte/figuras/responsabilidad-cloud.svg)
+
+*Figura 2. Distribución simplificada de responsabilidades operacionales. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/responsabilidad-cloud.drawio).
 
 ### 2.2. Disponibilidad, escalabilidad y costos
 
@@ -119,6 +133,12 @@ Catálogo representativo, organizado por función. La columna tecnología identi
 
 Estos servicios no sustituyen una política de gobierno. Proporcionan mecanismos cuya configuración y cobertura deben contrastarse con el objetivo y el alcance de la evaluación. [2, 6]
 
+### 3.4. Selección de tecnologías
+
+No existe un servicio universal. Una aplicación transaccional con relaciones e integridad referencial puede preferir un motor relacional; una aplicación con acceso predecible por clave puede aprovechar DynamoDB; un corpus documental puede mantenerse en S3 y combinarse con un índice OpenSearch, un motor vectorial o PostgreSQL con pgvector. Para analítica, conviene distinguir la capa de almacenamiento de los motores de consulta y transformación.
+
+En una arquitectura híbrida, los datos pueden permanecer en infraestructura propia o en otros proveedores y conectarse mediante mecanismos autorizados. La observabilidad y la gobernanza deben considerar esos límites; las API de AWS no revelan por sí solas la configuración interna de un motor externo.
+
 ## 4. Arquitecturas e ingeniería de datos
 
 Una arquitectura de datos describe dónde se origina la información, cómo se transforma, dónde persiste y cómo llega a sus consumidores. Un mismo caso de uso puede combinar varios motores y servicios.
@@ -144,6 +164,12 @@ Los pipelines requieren controles de calidad, gestión de errores, registros y m
 
 Ejemplo simplificado: una aplicación registra operaciones en una base relacional; un pipeline deposita datos en S3, registra tablas en un catálogo y permite consultar resultados con un motor analítico. Si otro sistema usa esos datos, debe conocer su significado, procedencia, vigencia y restricciones de uso. [4, 7]
 
+
+
+![Figura 3. Flujo de datos de una arquitectura analítica](/data-lens/estado-del-arte/figuras/pipeline-datos.svg)
+
+*Figura 3. Flujo de datos de una arquitectura analítica. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/pipeline-datos.drawio).
+
 ## 5. Datos para inteligencia artificial
 
 La calidad y disponibilidad de los datos influyen tanto en el entrenamiento de modelos como en su utilización. En IA generativa, además de los datos con que se entrenó un modelo, pueden existir fuentes externas, documentos, conversaciones y resultados de herramientas.
@@ -152,8 +178,13 @@ La calidad y disponibilidad de los datos influyen tanto en el entrenamiento de m
 
 Retrieval-Augmented Generation (RAG) combina recuperación de información externa con generación. Una implementación habitual sobre documentos sigue dos recorridos: [8–10]
 
-- **Ingestión:** fuente → lectura y preparación → fragmentación → embeddings → índice de recuperación.
-- **Consulta:** pregunta → recuperación de fragmentos relevantes → contexto para el modelo → respuesta y, cuando corresponda, referencias.
+En la ingestión se preparan y representan los documentos para su indexación. Durante la consulta se recuperan fragmentos relevantes, que aportan contexto al modelo de lenguaje para elaborar una respuesta.
+
+![Figura 4. Flujos de ingestión y consulta en RAG](/data-lens/estado-del-arte/figuras/flujo-rag.svg)
+
+*Figura 4. Flujos de ingestión y consulta en RAG. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/flujo-rag.drawio).
+
+
 
 Los embeddings representan características semánticas en vectores. La fragmentación determina las unidades de recuperación; el índice y las métricas de similitud influyen en qué contenido se encuentra. No todos los sistemas RAG utilizan exclusivamente vectores: también pueden utilizar búsquedas léxicas, híbridas, grafos o consultas estructuradas.
 
@@ -222,6 +253,12 @@ Data Lens propone apoyar el diagnóstico técnico de la capa de datos de solucio
 
 ### 9.1. Derivación de las mediciones
 
+![Figura 5. Relación entre riesgos, buenas prácticas, indicadores y diagnóstico](/data-lens/estado-del-arte/figuras/derivacion-mediciones.svg)
+
+*Figura 5. Relación entre riesgos, buenas prácticas, indicadores y diagnóstico. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/derivacion-mediciones.drawio).
+
+
+
 El proceso parte de los riesgos y necesidades descritos en la investigación, utiliza los marcos como referencia y selecciona indicadores que puedan vincularse a evidencia disponible por servicios. El catálogo de diseño contiene 18 mediciones agrupadas en cinco pilares; dos observaciones adicionales pueden enriquecer el contexto y no deben contarse como mediciones nuevas.
 
 | Pilar | N.º | Medidas del catálogo de diseño |
@@ -249,6 +286,12 @@ La arquitectura objetivo contempla el uso de IA para redactar recomendaciones su
 TiDB es una base SQL distribuida de código abierto desarrollada por PingCAP. Es compatible con el protocolo MySQL y con parte de sus características, pero tiene una arquitectura propia. Admite cargas transaccionales y analíticas (HTAP). [24–27]
 
 ### Arquitectura y comparación
+
+![Figura 6. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
+
+*Figura 6. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
+
+
 
 | Componente | Función |
 | --- | --- |

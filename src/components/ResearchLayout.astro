@@ -1,0 +1,76 @@
+---
+import '../styles/custom.css';
+import '../styles/estado-del-arte.css';
+import { chapters } from '../lib/estado-arte';
+interface Props { title:string; slug:string; full?:boolean; headings?:{depth:number;slug:string;text:string}[]; }
+const { title, slug, full=false, headings=[] }=Astro.props;
+const base=import.meta.env.BASE_URL;
+const root=base+'estado-del-arte/';
+const chapterUrl=(s:string)=>s==='inicio'?root:root+s+'/';
+const index=chapters.findIndex(x=>x.slug===slug);
+const prev=index>0?chapters[index-1]:null;
+const next=index>=0&&index<chapters.length-1?chapters[index+1]:null;
+---
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="description" content="Documentación técnica de datos, cloud, AWS y gobernanza para IA."/>
+ <title>{title} · Data Lens</title>
+ <link rel="icon" type="image/svg+xml" href={base+'favicon.svg'}/>
+ {full && <meta name="robots" content="noindex"/>}
+</head>
+<body class="research-body">
+ <a class="skip-link" href="#contenido">Saltar al contenido</a>
+ <header class="research-bar">
+  <button id="research-toggle" type="button" aria-controls="research-sidebar" aria-expanded="true" aria-label="Ocultar o mostrar menú lateral"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Menú</span></button>
+  <a class="research-brand" href={root}>Data Lens <span>· Documentación</span></a>
+  <div class="research-bar-actions"><a href={base+'descargas/Estado_del_arte_Data_Lens.pdf'} download>PDF completo ↓</a><a class="research-md" href={base+'descargas/Estado_del_arte_Data_Lens.md'} download>Markdown ↓</a></div>
+ </header>
+ <main id="contenido" class="research-layout">
+  <aside class="research-sidebar" id="research-sidebar" aria-label="Capítulos">
+   <strong>Estado del arte</strong>
+   <label for="doc-search">Buscar en todos los capítulos</label>
+   <input id="doc-search" type="search" placeholder="Ej. PostgreSQL, RAG" autocomplete="off"/>
+   <div id="doc-results" aria-live="polite"></div>
+   <nav aria-label="Capítulos">{chapters.map(c=><a href={chapterUrl(c.slug)} aria-current={c.slug===slug?'page':undefined}>{c.title}</a>)}</nav>
+  </aside>
+  <article class="research-document">
+   <header class="research-heading">
+    <span class="eyebrow">DATA LENS / ESTADO DEL ARTE</span>
+    <h1>{title}</h1>
+    {slug==='inicio'&&<p class="research-subtitle">Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.</p>}
+    {full&&<p class="research-subtitle">Documento completo · Fundamentos tecnológicos y gobernanza de datos para IA</p>}
+    <p class="research-meta">Edición 0.2 · Diciembre de 2026</p>
+    {full&&<div class="research-actions"><button id="doc-print" type="button">Imprimir / guardar como PDF</button></div>}
+   </header>
+   {full&&<div class="research-print-toc"><h2>Contenido</h2><ol>{headings.filter(h=>h.depth===2).map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol></div>}
+   {!full&&headings.length>0&&<nav class="research-local-toc" aria-label="En este capítulo"><strong>En este capítulo</strong>{headings.filter(h=>h.depth===3).map(h=><a href={'#'+h.slug}>{h.text}</a>)}</nav>}
+   <div id="doc-content"><slot/></div>
+   {slug==='inicio'&&<div class="research-chapter-list"><h2>Capítulos</h2>{chapters.filter(c=>c.slug!=='inicio').map(c=><a href={chapterUrl(c.slug)}>{c.title}<span aria-hidden="true">›</span></a>)}</div>}
+   {!full&&<nav class="research-pagination" aria-label="Anterior y siguiente">{prev?<a href={chapterUrl(prev.slug)}><small>← Anterior</small>{prev.title}</a>:<span/>}{next&&<a href={chapterUrl(next.slug)}><small>Siguiente →</small>{next.title}</a>}</nav>}
+  </article>
+ </main>
+ <script>
+  import entries from '../data/estado-arte-search.json';
+  const side=document.querySelector<HTMLElement>('#research-sidebar');
+  const toggle=document.querySelector<HTMLButtonElement>('#research-toggle');
+  const layout=document.querySelector<HTMLElement>('.research-layout');
+  function setMenu(open:boolean){if(side)side.hidden=!open;layout?.classList.toggle('sidebar-hidden',!open);toggle?.setAttribute('aria-expanded',String(open));}
+  let stored:string|null=null;try{stored=localStorage.getItem('data-lens-doc-menu')}catch{}
+  setMenu(stored===null?!matchMedia('(max-width: 780px)').matches:stored==='open');
+  toggle?.addEventListener('click',()=>{const open=side?.hidden??true;setMenu(open);try{localStorage.setItem('data-lens-doc-menu',open?'open':'closed')}catch{}});
+  document.querySelector('#doc-print')?.addEventListener('click',()=>window.print());
+  const input=document.querySelector<HTMLInputElement>('#doc-search');
+  const results=document.querySelector<HTMLElement>('#doc-results');
+  const root=import.meta.env.BASE_URL+'estado-del-arte/';
+  const norm=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  input?.addEventListener('input',()=>{
+    if(!results)return;results.replaceChildren();const q=norm(input.value.trim());if(!q)return;
+    const matches=entries.filter(c=>norm(c.title+' '+c.text).includes(q));
+    const p=document.createElement('p');p.textContent=matches.length+' capítulos coincidentes';results.append(p);
+    for(const c of matches){const a=document.createElement('a');a.href=c.slug==='inicio'?root:root+c.slug+'/';a.textContent=c.title;results.append(a);}
+  });
+ </script>
+</body>
+</html>

@@ -12,3 +12,7 @@ src/data/planning-preview.json
 src/data/case-s02-preview.json
 src/content/docs/metodologia.md
 public/descargas/
+
+# Derivados del Markdown de estado del arte
+/src/content/estado-arte-capitulos/
+/src/data/estado-arte-search.json

@@ -7,7 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "sync": "node scripts/sync-content.mjs",
+    "sync": "node scripts/sync-content.mjs && node scripts/estado-arte-capitulos.mjs",
     "predev": "npm run sync && node scripts/estado-arte-assets.mjs",
     "dev": "astro dev --host 127.0.0.1",
     "prebuild": "npm run sync && node scripts/estado-arte-assets.mjs",
