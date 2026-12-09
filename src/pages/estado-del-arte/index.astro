@@ -1,0 +1,74 @@
+---
+import '../../styles/custom.css';
+import '../../styles/estado-del-arte.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import { Content, getHeadings, frontmatter } from '../../content/estado-del-arte.md';
+const base = import.meta.env.BASE_URL;
+const headings = (await getHeadings()).filter(h => h.depth === 2);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={frontmatter.description} />
+    <title>Estado del arte · Data Lens</title>
+    <link rel="icon" type="image/svg+xml" href={base + 'favicon.svg'} />
+  </head>
+  <body class="research-body">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <SiteHeader />
+    <main class="research-layout" id="contenido">
+      <aside class="research-sidebar" aria-label="Índice">
+        <strong>Contenido</strong>
+        <nav>{headings.map(h => <a href={'#' + h.slug}>{h.text}</a>)}</nav>
+        <label for="doc-search">Buscar en el documento</label>
+        <input id="doc-search" type="search" placeholder="Ej. PostgreSQL, RAG" autocomplete="off" />
+        <div id="doc-results" aria-live="polite"></div>
+      </aside>
+      <article class="research-document">
+        <header class="research-heading">
+          <span class="eyebrow">DATA LENS / DOCUMENTACIÓN TÉCNICA</span>
+          <h1>Estado del arte</h1>
+          <p class="research-subtitle">{frontmatter.description}</p>
+          <p class="research-meta">Edición {frontmatter.version} · 9 de diciembre de 2026</p>
+          <div class="research-actions">
+            <a href={base + 'descargas/Estado_del_arte_Data_Lens.pdf'} download>Descargar PDF completo</a>
+            <a href={base + 'descargas/Estado_del_arte_Data_Lens.md'} download>Markdown</a>
+            <button id="doc-print" type="button">Imprimir / guardar como PDF</button>
+          </div>
+        </header>
+        <div class="research-print-toc"><h2>Contenido</h2><ol>{headings.map(h => <li><a href={'#' + h.slug}>{h.text}</a></li>)}</ol></div>
+        <div id="doc-content"><Content /></div>
+      </article>
+    </main>
+    <script>
+      document.querySelector('#doc-print')?.addEventListener('click', () => window.print());
+      const input = document.querySelector<HTMLInputElement>('#doc-search');
+      const results = document.querySelector<HTMLElement>('#doc-results');
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('#doc-content h2, #doc-content h3')).map(h => {
+        let text = h.textContent || '';
+        let n = h.nextElementSibling;
+        while (n && !n.matches('h2,h3')) { text += ' ' + n.textContent; n = n.nextElementSibling; }
+        return { h, text };
+      });
+      const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      input?.addEventListener('input', () => {
+        if (!results) return;
+        results.replaceChildren();
+        const q = norm(input.value.trim());
+        if (!q) return;
+        const matches = sections.filter(s => norm(s.text).includes(q));
+        const count = document.createElement('p');
+        count.textContent = matches.length + ' secciones coincidentes';
+        results.append(count);
+        for (const {h} of matches) {
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          results.append(a);
+        }
+      });
+    </script>
+  </body>
+</html>
