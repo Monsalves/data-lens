@@ -1,0 +1,1139 @@
+{
+  "fecha": "2026-12-11",
+  "endpoint": "https://knowledge-mcp.global.api.aws",
+  "topics": [
+    "agent_skills"
+  ],
+  "limit": 10,
+  "consultas": [
+    {
+      "id": "Q01",
+      "search_phrase": "AWS data governance",
+      "resultados": [
+        "S00",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09"
+      ]
+    },
+    {
+      "id": "Q02",
+      "search_phrase": "Amazon Bedrock Knowledge Bases RAG ingestion retrieval",
+      "resultados": [
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S00",
+        "S06",
+        "S17"
+      ]
+    },
+    {
+      "id": "Q03",
+      "search_phrase": "AWS Well-Architected Framework Generative AI Lens",
+      "resultados": [
+        "S18",
+        "S10",
+        "S09",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25"
+      ]
+    },
+    {
+      "id": "Q04",
+      "search_phrase": "data quality AWS Glue Data Quality",
+      "resultados": [
+        "S08",
+        "S26",
+        "S02",
+        "S27",
+        "S28",
+        "S06",
+        "S29",
+        "S30",
+        "S31",
+        "S32"
+      ]
+    },
+    {
+      "id": "Q05",
+      "search_phrase": "AWS IAM least privilege permissions",
+      "resultados": [
+        "S07",
+        "S33",
+        "S34",
+        "S19",
+        "S35",
+        "S36",
+        "S37",
+        "S01",
+        "S38",
+        "S25"
+      ]
+    },
+    {
+      "id": "Q06",
+      "search_phrase": "data security encryption S3 KMS",
+      "resultados": [
+        "S39",
+        "S40",
+        "S07",
+        "S41",
+        "S42",
+        "S15",
+        "S33",
+        "S01",
+        "S05",
+        "S43"
+      ]
+    },
+    {
+      "id": "Q07",
+      "search_phrase": "observability troubleshooting CloudWatch ingestion",
+      "resultados": [
+        "S03",
+        "S44",
+        "S45",
+        "S09",
+        "S46",
+        "S02",
+        "S47",
+        "S48",
+        "S49",
+        "S41"
+      ]
+    },
+    {
+      "id": "Q08",
+      "search_phrase": "digital sovereignty data residency",
+      "resultados": [
+        "S00",
+        "S29",
+        "S08",
+        "S50",
+        "S51",
+        "S52",
+        "S06",
+        "S13",
+        "S53",
+        "S21"
+      ]
+    },
+    {
+      "id": "Q09",
+      "search_phrase": "data classification tagging Amazon Macie",
+      "resultados": [
+        "S06",
+        "S24",
+        "S15",
+        "S16",
+        "S54",
+        "S29",
+        "S13",
+        "S00",
+        "S38",
+        "S55"
+      ]
+    },
+    {
+      "id": "Q10",
+      "search_phrase": "Amazon Bedrock Knowledge Bases",
+      "resultados": [
+        "S10",
+        "S13",
+        "S54",
+        "S43",
+        "S00",
+        "S06",
+        "S56",
+        "S14",
+        "S57",
+        "S04"
+      ]
+    },
+    {
+      "id": "Q11",
+      "search_phrase": "AWS Well-Architected",
+      "resultados": [
+        "S18",
+        "S58",
+        "S59",
+        "S05",
+        "S23",
+        "S60",
+        "S61",
+        "S25",
+        "S62",
+        "S63"
+      ]
+    },
+    {
+      "id": "Q12",
+      "search_phrase": "Generative AI Lens",
+      "resultados": [
+        "S20",
+        "S09",
+        "S64",
+        "S10",
+        "S24",
+        "S19",
+        "S15",
+        "S21",
+        "S65",
+        "S66"
+      ]
+    },
+    {
+      "id": "Q13",
+      "search_phrase": "data governance tagging Lake Formation",
+      "resultados": [
+        "S06",
+        "S16",
+        "S29",
+        "S26",
+        "S55",
+        "S15",
+        "S00",
+        "S32",
+        "S08",
+        "S67"
+      ]
+    },
+    {
+      "id": "Q14",
+      "search_phrase": "OpenSearch Serverless vector search troubleshooting",
+      "resultados": [
+        "S11",
+        "S21",
+        "S43",
+        "S68",
+        "S44",
+        "S69",
+        "S31",
+        "S70",
+        "S71",
+        "S48"
+      ]
+    },
+    {
+      "id": "Q15",
+      "search_phrase": "Amazon S3 security encryption access control",
+      "resultados": [
+        "S39",
+        "S34",
+        "S72",
+        "S35",
+        "S07",
+        "S42",
+        "S33",
+        "S73",
+        "S01",
+        "S05"
+      ]
+    },
+    {
+      "id": "Q16",
+      "search_phrase": "AWS CloudTrail logging auditing",
+      "resultados": [
+        "S41",
+        "S09",
+        "S39",
+        "S02",
+        "S03",
+        "S74",
+        "S44",
+        "S15",
+        "S46",
+        "S08"
+      ]
+    },
+    {
+      "id": "Q17",
+      "search_phrase": "AWS Backup retention lifecycle replication",
+      "resultados": [
+        "S53",
+        "S75",
+        "S76",
+        "S05",
+        "S40",
+        "S77",
+        "S60",
+        "S14",
+        "S36",
+        "S25"
+      ]
+    },
+    {
+      "id": "Q18",
+      "search_phrase": "digital sovereignty",
+      "resultados": [
+        "S69",
+        "S50",
+        "S00",
+        "S05",
+        "S78",
+        "S01",
+        "S79",
+        "S75",
+        "S80",
+        "S41"
+      ]
+    },
+    {
+      "id": "Q19",
+      "search_phrase": "data quality",
+      "resultados": [
+        "S16",
+        "S02",
+        "S79",
+        "S15",
+        "S08",
+        "S81",
+        "S06",
+        "S12",
+        "S30",
+        "S31"
+      ]
+    },
+    {
+      "id": "Q20",
+      "search_phrase": "IAM least privilege",
+      "resultados": [
+        "S33",
+        "S07",
+        "S34",
+        "S19",
+        "S35",
+        "S36",
+        "S01",
+        "S25",
+        "S82",
+        "S69"
+      ]
+    },
+    {
+      "id": "Q21",
+      "search_phrase": "data classification and tagging",
+      "resultados": [
+        "S06",
+        "S15",
+        "S24",
+        "S16",
+        "S08",
+        "S00",
+        "S38",
+        "S12",
+        "S67",
+        "S13"
+      ]
+    },
+    {
+      "id": "Q22",
+      "search_phrase": "AWS KMS key rotation encryption",
+      "resultados": [
+        "S07",
+        "S40",
+        "S39",
+        "S41",
+        "S01",
+        "S83",
+        "S76",
+        "S38",
+        "S20",
+        "S43"
+      ]
+    },
+    {
+      "id": "Q23",
+      "search_phrase": "GuardDuty Malware Protection for S3",
+      "resultados": [
+        "S39",
+        "S01",
+        "S73",
+        "S05",
+        "S42",
+        "S15",
+        "S78",
+        "S41",
+        "S08",
+        "S32"
+      ]
+    },
+    {
+      "id": "Q24",
+      "search_phrase": "resource tagging tag policies AWS Organizations",
+      "resultados": [
+        "S19",
+        "S15",
+        "S06",
+        "S00",
+        "S54",
+        "S35",
+        "S01",
+        "S61",
+        "S38",
+        "S41"
+      ]
+    },
+    {
+      "id": "Q25",
+      "search_phrase": "AWS European Sovereign Cloud",
+      "resultados": [
+        "S58",
+        "S84",
+        "S05",
+        "S59",
+        "S34",
+        "S72",
+        "S33",
+        "S69",
+        "S41",
+        "S04"
+      ]
+    }
+  ],
+  "inventario": {
+    "S00": {
+      "skill_name": "managing-data-asset-access",
+      "apariciones": 9,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "SEG-03",
+        "SEG-04"
+      ],
+      "archivos": {
+        "SKILL.md": "35741a4e79efca14d6079c17535a62bb38f67f500176f010b18862008dd12954",
+        "references/auditing-and-revoking.md": "41fccce106276b355012a265d0208766eed8d5752917c55f26b6774f87c02577"
+      }
+    },
+    "S01": {
+      "skill_name": "aws-security",
+      "apariciones": 9,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "CUM-01",
+        "SEG-08"
+      ],
+      "archivos": {
+        "SKILL.md": "af746a2a68ce5a333ccc72cc881f644c850f3e879f43998dabafd14dbe449ac5",
+        "references/macie-findings.md": "0f18bc813413e35adf878665923c261d804ff9ae1b678bce5f16cbc626d2b30c",
+        "references/guardduty-configuration.md": "69a0ede389f2a4a79ec2ab1aba74b3f2311e550abb0b63d519b65cde7dc500cc",
+        "references/macie-configuration.md": "86479e55ac9001d9b26ad2e0e0cd7c709234ccff2779c04ce5b18b6a697835e9"
+      }
+    },
+    "S02": {
+      "skill_name": "querying-aws-cloudwatch",
+      "apariciones": 5,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "VIS-05-M02",
+        "SEG-07"
+      ],
+      "archivos": {
+        "SKILL.md": "5ad3685c2ecac51388ed368e993d335226fe15c8e26f4ca1517582e0a8fb806e"
+      }
+    },
+    "S03": {
+      "skill_name": "aws-investigation",
+      "apariciones": 3,
+      "pertinencia": "Media",
+      "mediciones": [
+        "CAL-07",
+        "CAL-04",
+        "VIS-05-M02"
+      ],
+      "archivos": {
+        "SKILL.md": "f70579b49a5c50b89933c134417503824f7c69f0160b3aa4245629ec65bede19",
+        "references/completeness-and-root-cause.md": "8403af0f92128650634afbc9240ba2d41eb4167138df66c16f1e52d93225c27d",
+        "references/data-investigation.md": "93c2fb1a7843a3d11bd3547080c089ee0b161bb72c655e74d3a797e67f27409c",
+        "references/multi-service-logs.md": "cba09114a1498169281afbeef644198b73bc4787083152d5de6eb75624f1626b"
+      }
+    },
+    "S04": {
+      "skill_name": "odb-aws",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S05": {
+      "skill_name": "aws-storage",
+      "apariciones": 8,
+      "pertinencia": "Media",
+      "mediciones": [
+        "CAL-02",
+        "CUM-02",
+        "CUM-06",
+        "SEG-01-06"
+      ],
+      "archivos": {
+        "SKILL.md": "966a2b420632d5fe71278e7251c84636d98d5fcb252d51b6fe57278456beddd0",
+        "references/s3-general-purpose-knowledge.md": "ea21a6795a675075da15749285babbd02bed67a58968fc29b8d9ff866fb7b11f",
+        "references/data-movement-and-protection-knowledge.md": "fc6f77632925fe8ac60d41f3498ee112139c4c5729997e255abc9ea4aa6fdae5",
+        "references/s3-vectors-knowledge.md": "258f0837b4e88bc42e6419b39ffad5cf4aa391f41122a6724f3a942f5bcabb55"
+      }
+    },
+    "S06": {
+      "skill_name": "managing-data-catalog",
+      "apariciones": 10,
+      "pertinencia": "Media",
+      "mediciones": [
+        "RES-01-M01",
+        "VIS-02-M01",
+        "CUM-01"
+      ],
+      "archivos": {
+        "SKILL.md": "ec8388bce3962b0983bdc6c1c32caf59b00e1bb8cb36b024492b4ac3d0428a8e",
+        "references/measuring-coverage.md": "582363994b6bb01159d6be4e0b2ee517f1a8a780a9fc360ce9ef756cddcc2101",
+        "references/classifying-with-glossaries.md": "fe6af5df4f8f3e7d61e89baba3526b9a243ec1830a31a2ea9439a3c17497d317",
+        "references/metadata-forms.md": "4eb9674b77f8f10f1e294370ac2539ef97b8296b56c812c82d1c9fba403628c1"
+      }
+    },
+    "S07": {
+      "skill_name": "creating-secrets-using-best-practices",
+      "apariciones": 6,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S08": {
+      "skill_name": "exploring-data-catalog",
+      "apariciones": 8,
+      "pertinencia": "Media",
+      "mediciones": [
+        "VIS-02-M01",
+        "CUM-01"
+      ],
+      "archivos": {
+        "SKILL.md": "3558acad81779f45b9b4f58a568e46240a3ee5a7075af8d201c2cee20078515f",
+        "references/discovery-checklist.md": "e6a6d2f8eb67e739e67d4a488c06519fda9ad2b70155719ce6172d1cbb491d2a"
+      }
+    },
+    "S09": {
+      "skill_name": "aws-observability",
+      "apariciones": 5,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "VIS-05-M02",
+        "CAL-07",
+        "CAL-08",
+        "SEG-07"
+      ],
+      "archivos": {
+        "SKILL.md": "5010cbdd244f62e822da6887a767923a3dde875597bef64d9278cb432c9d45d3",
+        "references/cloudwatch/alarms.md": "e836768d2ad7219cdb489971afd6d93d6e52b48148b46a3ff969201a696174c1",
+        "references/cloudwatch/cloudtrail.md": "b6cf77ee1fdfcc0cda77db2a1a82800e129d3abffd35c1085eeac570e716d5b6",
+        "references/cloudwatch/metrics.md": "6e14726eb11b86e5017887cbc9ea9a5b6727a48e4132e9b2b292ed45d3000761"
+      }
+    },
+    "S10": {
+      "skill_name": "amazon-bedrock",
+      "apariciones": 4,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "VIS-04-M01",
+        "CAL-02",
+        "CAL-04",
+        "CAL-07",
+        "VIS-02-M02"
+      ],
+      "archivos": {
+        "SKILL.md": "3cf6fd3d698f44e4a0c499379074eb79967c27db94a15b843f268c3dc5c64131",
+        "references/knowledge-bases-decision-guide.md": "105be04a4a86988ffea430ee6a2f55fb5830a8414bc05789c19f98e2f9e1c56c",
+        "references/knowledge-bases-setup.md": "5479e5ec8735a7d6e6cd1b23198ee1ba519929ab9a7f0d7ff762af5002c6bd73",
+        "references/knowledge-bases-retrieval.md": "8834a9c6cfb6d3440cf4f4fa4daf18a83b6a0a56d739b4b8b5908b3226c30825",
+        "references/managed-knowledge-bases-setup.md": "c43215cb788ea2225da5062ba0ba168094efd0be92356d677a2175f5e18efd57"
+      }
+    },
+    "S11": {
+      "skill_name": "amazon-opensearch-service",
+      "apariciones": 2,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "CAL-08",
+        "SEG-03",
+        "SEG-01-06",
+        "VIS-04-M01"
+      ],
+      "archivos": {
+        "SKILL.md": "f8c98cf23cc1be813b9a867a684a4bacb1b58b45a064978325c0529f457a39cc",
+        "references/observability.md": "b94e2f4dd860bf64f36aee934cd533bce8f77150ff94b0af220be2b5ba101f93",
+        "references/security.md": "e76afd5f53afcd264ee61ebbaf806425e13d736bb746882a65eac3312399b7bb",
+        "references/assessment-knowledge-retrieval.md": "f086b71188a31dd9f610b9565eabef1eec4583cae67a7594679ac1d27e8892e9",
+        "references/provisioning-reference.md": "d6a2b7980b9e568bb8950449c7ec03545803f78a887d9bcf286005ce0dffc781",
+        "references/search-semantic-search-guide.md": "6750fa6cdbbe07231c21b84420eac83e9dbd80eb6ba69c1f0ed7efe97d9fae3b",
+        "references/provisioning-monitoring.md": "8095417c4a581eb98ec5d169c824b452e320c1c91f4c0a549d5eafe02e1d5ed9",
+        "references/provisioning-troubleshooting.md": "739dbd75c995aef9ef87ecb88cc3517e0b3eb933b7edaf270ff9dc4be7cca9f2",
+        "references/provisioning-serverless-provision.md": "df759be9ef0cc71d587675ab2fc377d79ebeeaf3085a38acd266559cfb9f2995"
+      }
+    },
+    "S12": {
+      "skill_name": "amazon-neptune",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S13": {
+      "skill_name": "aws-database",
+      "apariciones": 5,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S14": {
+      "skill_name": "amazon-documentdb",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S15": {
+      "skill_name": "querying-aws-s3",
+      "apariciones": 10,
+      "pertinencia": "Media",
+      "mediciones": [
+        "RES-01-M01",
+        "VIS-02-M01",
+        "VIS-02-M02",
+        "CUM-01",
+        "CUM-06"
+      ],
+      "archivos": {
+        "SKILL.md": "ab472a8df52d4c476e0f289aa3f872bdad41b4f5509267a8cf34d974e245dacf"
+      }
+    },
+    "S16": {
+      "skill_name": "querying-aws-sagemaker-catalog",
+      "apariciones": 5,
+      "pertinencia": "Media",
+      "mediciones": [
+        "RES-01-M01",
+        "VIS-02-M01",
+        "CUM-01"
+      ],
+      "archivos": {
+        "SKILL.md": "4607786f21399e34045bf7f08a340e83929a0b0fe6910c5e1e4738dc2c5db28a"
+      }
+    },
+    "S17": {
+      "skill_name": "aws-marketplace-metering",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Costos, medición comercial y casos de clientes"
+    },
+    "S18": {
+      "skill_name": "aws-well-architected-review",
+      "apariciones": 2,
+      "pertinencia": "Media",
+      "mediciones": [
+        "SEG-04",
+        "SEG-07",
+        "VIS-05-M02",
+        "CUM-02"
+      ],
+      "archivos": {
+        "SKILL.md": "03e3aee31b10bb172989b0f5bb8dd9b02db7c9207af836e289ba35b33a778dbd",
+        "references/lens-guidance.md": "e01eb044dd7f6aba94dd554b65aead3c2c8379b02d26957ea3e467dbb21ac01c",
+        "references/evaluation-procedure.md": "1144ba91c16f34df59e0d19dce41f6cdb0a2db0a88e6ae47c14f78b37564c266"
+      }
+    },
+    "S19": {
+      "skill_name": "aws-iam",
+      "apariciones": 5,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "SEG-04",
+        "SEG-03"
+      ],
+      "archivos": {
+        "SKILL.md": "1c0bc341aaa55e3944b320f5df12659d27f6cf3b047f71478d0e53ebacfe1c72",
+        "references/aws-iam-policy-generation.md": "092db2cb4f30a474d7878cfc282d800f2d8f21e48fa4c085aec7edf666e43cad",
+        "references/aws-iam-role-management.md": "9b7dde298ae666475bae65b174a8ebdeb24cd9e123ddb211bff69499a5abd339",
+        "references/common-pitfalls.md": "f8dcfbbc7b71d6b02c0f57822dc3b43bdca0b949abfea889f18ce2869a946c55"
+      }
+    },
+    "S20": {
+      "skill_name": "aws-transform",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S21": {
+      "skill_name": "amazon-opensearch-memory",
+      "apariciones": 4,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S22": {
+      "skill_name": "creating-api-gateway-stage",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S23": {
+      "skill_name": "aws-cdk",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S24": {
+      "skill_name": "aws-ai-ml",
+      "apariciones": 4,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "VIS-04-M01"
+      ],
+      "archivos": {
+        "SKILL.md": "00e906732c498977b18de89cc8103764e987db1ee4e95949ac847873e5999a25"
+      }
+    },
+    "S25": {
+      "skill_name": "aws-amplify",
+      "apariciones": 5,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S26": {
+      "skill_name": "finding-data-lake-assets",
+      "apariciones": 2,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "VIS-02-M01"
+      ],
+      "archivos": {
+        "SKILL.md": "c2dd47cc2fa918b9a8c7e9ad555485ecfb325d448d4bc1f784ec2ebe0c473e10"
+      }
+    },
+    "S27": {
+      "skill_name": "managing-glue-jobs",
+      "apariciones": 1,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "CAL-07"
+      ],
+      "archivos": {
+        "SKILL.md": "2cff319626417b5b84ba7c955d91b2367c4eb895f5ed76d17adf9cb3950d08a2"
+      }
+    },
+    "S28": {
+      "skill_name": "connecting-to-data-source",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S29": {
+      "skill_name": "querying-aws-sagemaker-unified-studio-system-tables",
+      "apariciones": 4,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "RES-01-M01",
+        "SEG-04"
+      ],
+      "archivos": {
+        "SKILL.md": "422c1ad739b2594be79bf5da1a707104a5dcf7d6a47fe7671e957753838a8403"
+      }
+    },
+    "S30": {
+      "skill_name": "querying-data-lake",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S31": {
+      "skill_name": "troubleshoot-spark-job",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S32": {
+      "skill_name": "ingesting-into-data-lake",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S33": {
+      "skill_name": "launching-ec2-instance-with-best-practices",
+      "apariciones": 5,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S34": {
+      "skill_name": "setting-up-ec2-instance-profiles",
+      "apariciones": 4,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S35": {
+      "skill_name": "waf",
+      "apariciones": 4,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S36": {
+      "skill_name": "redshift-guide",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S37": {
+      "skill_name": "signing-in-to-aws",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S38": {
+      "skill_name": "aws-messaging-and-streaming",
+      "apariciones": 5,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S39": {
+      "skill_name": "securing-s3-buckets",
+      "apariciones": 5,
+      "pertinencia": "Alta",
+      "mediciones": [
+        "SEG-03",
+        "SEG-02",
+        "SEG-01-06",
+        "SEG-07",
+        "CUM-06"
+      ],
+      "archivos": {
+        "SKILL.md": "ed58c52088d99bc4094805effeb36285d9d1bde6c2869345af2652308bdd9923",
+        "references/audit-checklist.md": "63cf55887c348bfce9dbee23db75c543be3deaba90d8420e4d9ee344ae0dbd78",
+        "references/encryption.md": "ada805d31227b0758f9eca2c030d0e34657804cbcdfe3751234dddefdc54460e",
+        "references/iam-permissions.md": "e612b318f95f25a5cf277033850e70fe77ad0cb9a776a33b9784c3f255a8fe80",
+        "references/workflows.md": "68f3d2bea0ca04fef81dafdc583e0b95d95e63559e3ae4fe2d8ebea9b5d1f6f1"
+      }
+    },
+    "S40": {
+      "skill_name": "exporting-rds-to-s3",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S41": {
+      "skill_name": "setting-up-cloudtrail-multi-region",
+      "apariciones": 8,
+      "pertinencia": "Media",
+      "mediciones": [
+        "SEG-07",
+        "CUM-02",
+        "CUM-06"
+      ],
+      "archivos": {
+        "SKILL.md": "05751323c0cd1949e016d99627f5bca1a9b3f5dcf533a8442c3148883d30759b",
+        "references/cloudtrail-multi-region-setup.md": "f1e7d54d44d0bf8971365f2aa42f111e79391cbc65cef4e23a80a22eb3d9a071"
+      }
+    },
+    "S42": {
+      "skill_name": "troubleshooting-s3-files",
+      "apariciones": 3,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "CAL-02",
+        "CAL-07"
+      ],
+      "archivos": {
+        "SKILL.md": "7bf26e4dc7cc9705fd118a6d9641cb13a3d3ae6bab05aaaa40af1336e197b308"
+      }
+    },
+    "S43": {
+      "skill_name": "storing-and-querying-vectors",
+      "apariciones": 4,
+      "pertinencia": "Media",
+      "mediciones": [
+        "VIS-02-M01",
+        "VIS-04-M01",
+        "CAL-08",
+        "SEG-04"
+      ],
+      "archivos": {
+        "SKILL.md": "154edb70d8dfd1e86dba0adb9e390abd3a658417b76b2302edfad8d1b0979d4a",
+        "references/metadata-filtering.md": "0786fb0344498db1e78f0825c7c94b582b32e7d0b02e32ab4bc711c3ef65b89d"
+      }
+    },
+    "S44": {
+      "skill_name": "troubleshooting-application-failures",
+      "apariciones": 3,
+      "pertinencia": "Media",
+      "mediciones": [
+        "CAL-07",
+        "VIS-05-M02"
+      ],
+      "archivos": {
+        "SKILL.md": "826b85471e1422813698caed241597788b4174cae65f3ae06f179164a55b7162",
+        "references/application-failure-troubleshooting.md": "14764005270b90a45cb0ac926d51aa6be271ba716d744d23c464f12b2e81b5a8"
+      }
+    },
+    "S45": {
+      "skill_name": "debugging-lambda-timeouts",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S46": {
+      "skill_name": "setting-up-cloudwatch-observability",
+      "apariciones": 2,
+      "pertinencia": "Baja",
+      "mediciones": [
+        "VIS-05-M02"
+      ],
+      "archivos": {
+        "SKILL.md": "bd947dbbaee735d51d9b38b265f68f9aef7a2de055a4484f9831b4748be39be0"
+      }
+    },
+    "S47": {
+      "skill_name": "debugging-mwaa-workflow",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S48": {
+      "skill_name": "aws-cleanrooms",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S49": {
+      "skill_name": "setting-up-cloudwatch-alarm-notifications",
+      "apariciones": 1,
+      "pertinencia": "Media",
+      "mediciones": [
+        "VIS-05-M02"
+      ],
+      "archivos": {
+        "SKILL.md": "34627a3efe77863ee48e3fa50200261379fd6b43642220cd391085baee89b02a",
+        "references/setup-cloudwatch-alarm-notifications.md": "37e6bdafc3a8328fcface32f128833bcc9efe951feaa6698d5f83d2168812537"
+      }
+    },
+    "S50": {
+      "skill_name": "resilience-hub-multi-account",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S51": {
+      "skill_name": "resilience-hub-getting-started",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S52": {
+      "skill_name": "resilience-program-design",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S53": {
+      "skill_name": "aws-resilience-lifecycle",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S54": {
+      "skill_name": "finding-aws-customer-stories",
+      "apariciones": 3,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Costos, medición comercial y casos de clientes"
+    },
+    "S55": {
+      "skill_name": "creating-data-lake-table",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S56": {
+      "skill_name": "aws-cdk-blocks",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S57": {
+      "skill_name": "rds-db2",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S58": {
+      "skill_name": "creating-production-vpc-multi-az",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S59": {
+      "skill_name": "sitetositevpn",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S60": {
+      "skill_name": "aws-fault-injection-service",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S61": {
+      "skill_name": "aws-networking",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S62": {
+      "skill_name": "estimating-aws-workload-costs",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Costos, medición comercial y casos de clientes"
+    },
+    "S63": {
+      "skill_name": "aws-billing-and-cost-management",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Costos, medición comercial y casos de clientes"
+    },
+    "S64": {
+      "skill_name": "migrating-to-amazon-redshift",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S65": {
+      "skill_name": "amazon-workspaces-agent-access",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S66": {
+      "skill_name": "amazon-ec2-image-builder",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S67": {
+      "skill_name": "querying-aws-redshift",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S68": {
+      "skill_name": "caching-for-llm-inference",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S69": {
+      "skill_name": "aws-serverless",
+      "apariciones": 4,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S70": {
+      "skill_name": "troubleshooting-efs",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S71": {
+      "skill_name": "troubleshooting-aws-device-farm-runs",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S72": {
+      "skill_name": "configuring-vpc-endpoints-for-private-aws-service-access",
+      "apariciones": 2,
+      "pertinencia": "Media",
+      "mediciones": [
+        "SEG-03",
+        "SEG-02"
+      ],
+      "archivos": {
+        "SKILL.md": "aef0d42c0a975abd84c2354a702df43aa15dc454d8ef09c83687e8de5826d15f",
+        "references/configure-vpc-endpoints-for-private-aws-service-access.md": "cb253d739ccf2fbc0a7b3cfca18342d3eb04d4d843ff042fc2a2e7727b54c88d"
+      }
+    },
+    "S73": {
+      "skill_name": "shieldadvanced",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S74": {
+      "skill_name": "aws-cloudformation",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S75": {
+      "skill_name": "recovery-controller-setup",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Resiliencia, recuperación y pruebas de fallos de infraestructura"
+    },
+    "S76": {
+      "skill_name": "dms-schema-conversion",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S77": {
+      "skill_name": "aws-lambda-durable-functions",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S78": {
+      "skill_name": "cloudfront",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S79": {
+      "skill_name": "amazon-dynamodb",
+      "apariciones": 2,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S80": {
+      "skill_name": "writing-agentcore-policy",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Identidad, seguridad o red de componentes distintos de los evaluados"
+    },
+    "S81": {
+      "skill_name": "querying-aws-athena",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S82": {
+      "skill_name": "aws-lambda-managed-instances",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    },
+    "S83": {
+      "skill_name": "amazon-keyspaces",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Otros motores, migración, SQL y procesamiento ajeno a la ingesta de KB"
+    },
+    "S84": {
+      "skill_name": "aws-compute",
+      "apariciones": 1,
+      "pertinencia": "Baja preliminar",
+      "descarte": "Desarrollo, despliegue y diagnóstico de otros servicios"
+    }
+  }
+}

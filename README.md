@@ -9,6 +9,7 @@ Marco de trabajo y planificación del proyecto.
 - **Planificación:** [Planificacion.xlsx](planificacion/Planificacion.xlsx)
 - **Semana 2:** [Caso ilustrativo ficticio: del problema al examen](casos/S02_Caso_de_uso/Caso_S02_Recorrido_Metodologico.md)
 - **Semana 3:** [Mapa preliminar de servicios AWS](investigacion/Servicios_AWS_S03_borrador.md) · [Diagrama de las 13 métricas del piloto](investigacion/Diagrama_Metricas_Piloto_13.html)
+- [Skills de AWS Knowledge para las 18 mediciones de Data Lens](investigacion/aws-knowledge-skills/README.md) · Investigación exploratoria del 11 de diciembre de 2026.
 
 - **[Estado del arte y catálogo tecnológico](https://monsalves.github.io/data-lens/estado-del-arte/):** documentación de consulta, Markdown y PDF completo.
 
