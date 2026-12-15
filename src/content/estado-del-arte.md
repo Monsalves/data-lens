@@ -1,8 +1,8 @@
 ---
 title: Estado del arte — Data Lens
 description: Fundamentos de la capa de datos, cloud, AWS y gobernanza para inteligencia artificial.
-version: "0.5.0"
-date: "2026-12-09"
+version: "0.6.0"
+date: "2026-12-15"
 ---
 
 Esta guía técnica reúne conceptos y tecnologías de datos, desde los fundamentos hasta su aplicación en soluciones de inteligencia artificial (IA) sobre AWS. Su finalidad es ofrecer una consulta práctica y conectar la investigación con el propósito de Data Lens. No constituye un catálogo exhaustivo ni un manual de configuración. Los servicios descritos son referentes tecnológicos; su inclusión no implica que el prototipo los evalúe. El anexo A presenta una investigación complementaria independiente sobre TiDB.
@@ -689,193 +689,177 @@ La guía conserva únicamente información arquitectónica general y material di
 
 ## Anexo A. TiDB
 
-Investigación tecnológica complementaria e independiente, realizada por encargo. Su propósito es comprender el origen, los fundamentos, la arquitectura y las posibilidades de TiDB, así como las condiciones bajo las cuales resulta razonable adoptarlo.
+Investigación tecnológica complementaria e independiente. Para entender TiDB seguiremos un mismo ejemplo: un comercio que registra ventas, administra su inventario y necesita analizar sus resultados. El objetivo es comprender qué problema resuelve, cómo funciona y cuándo conviene utilizarlo.
 
-### A.1. ¿De dónde nace TiDB y qué problema intenta resolver?
+### A.1. ¿Qué es TiDB?
 
-En 2015, PingCAP inició el desarrollo de TiDB ante las dificultades de escalar y operar bases de datos relacionales en aplicaciones de gran volumen. El objetivo era conservar el modelo relacional y la experiencia de trabajo con SQL, incorporando distribución de datos y capacidad de crecimiento horizontal. [54, 55]
+TiDB es una base de datos relacional, SQL distribuida y de código abierto, iniciada por PingCAP en 2015. Puedes trabajar con tablas, relaciones y consultas SQL como en MySQL o PostgreSQL. Utiliza el protocolo MySQL, aunque su compatibilidad no es completa; no es MySQL instalado en varios servidores. [24, 26, 54–56]
 
-Para entender esta necesidad, imaginemos un comercio electrónico que registra miles de pedidos. Al principio, una instancia de MySQL puede satisfacer sus necesidades. A medida que crece, aparecen distintas alternativas:
+Tiene dos características diferenciadoras: puede repartir datos y escrituras entre nodos, y permite incorporar un motor analítico sobre los mismos datos operacionales.
 
-| Estrategia | Qué resuelve | Qué dificultad puede introducir |
+### A.2. ¿Qué significa que sea distribuida?
+
+Imaginemos que el comercio utiliza PostgreSQL. En una instalación tradicional, una instancia principal almacena los datos y atiende las escrituras. Si aumenta la demanda, podemos ampliar la CPU y RAM de ese servidor (escalamiento vertical), o incorporar réplicas que atiendan lecturas. Una réplica es una copia de los datos; por sí sola no reparte las escrituras del primario.
+
+Otra opción es dividir los datos entre servidores (sharding). PostgreSQL puede hacerlo con extensiones o infraestructura adicional. En TiDB, esa distribución es parte del diseño del motor: la aplicación sigue viendo una sola base SQL y no necesita decidir en qué servidor guardar cada venta.
+
+![Figura 13. Base relacional tradicional y distribuida](/data-lens/estado-del-arte/figuras/tidb-distribucion.svg)
+
+*Figura 13. Base relacional tradicional y distribuida. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/tidb-distribucion.drawio).
+
+Esto permite añadir nodos para aumentar capacidad y repartir carga. No significa que una consulta aislada siempre sea más rápida: la comunicación por red y la coordinación introducen trabajo adicional.
+
+**¿Cómo lo logra por debajo?** TiKV divide el espacio de claves en fragmentos llamados Regions (no son regiones geográficas de AWS). Placement Driver (PD) coordina su ubicación y rebalanceo. Cada fragmento puede contar con réplicas Raft; con tres réplicas votantes, una mayoría permite confirmar cambios y elegir un nuevo líder ante un fallo. Las transacciones distribuidas coordinan cambios que abarcan distintos fragmentos, y MVCC conserva versiones para lecturas consistentes. [58, 59] Tener réplicas no reemplaza respaldos ni pruebas de restauración.
+
+### A.3. ¿Por qué separar las transacciones del análisis?
+
+El comercio registra ventas durante todo el día, pero también necesita conocer qué sucursal vende más o cómo se comportaron las ventas del último año. Son dos cargas distintas.
+
+| Concepto | OLTP | OLAP |
 | --- | --- | --- |
-| Escalamiento vertical | Aumentar CPU, memoria y capacidad de un servidor. | Límite de capacidad y costo creciente. |
-| Réplicas de lectura | Repartir consultas de lectura entre instancias. | Las escrituras pueden seguir dependiendo de un primario; puede existir retraso de replicación. |
-| Sharding administrado por la aplicación | Dividir los datos entre bases o servidores. | Enrutamiento, consultas entre fragmentos, transacciones y redistribución más complejos. |
-| SQL distribuido | Presentar una interfaz SQL sobre varios nodos coordinados. | Mayor complejidad interna y costo de comunicación entre nodos. |
+| Significado | Procesamiento transaccional | Procesamiento analítico |
+| Ejemplo | Registrar una venta o modificar el stock | Sumar ventas por sucursal |
+| Patrón | Muchas operaciones pequeñas | Consultas que recorren grandes conjuntos |
+| Organización habitual | Filas | Columnas |
+| Tecnología habitual | PostgreSQL o MySQL | Amazon Redshift o ClickHouse |
 
-Existe además una segunda dificultad: la misma empresa necesita registrar compras individuales y elaborar informes sobre todas las ventas. Si realiza ambos trabajos en la misma instancia, una consulta analítica intensiva puede competir con las transacciones. Una solución habitual es copiar datos hacia un almacén analítico mediante procesos de integración, lo que introduce componentes adicionales y posibles retrasos.
+Un sistema tradicional puede realizar ambos tipos de consulta, pero un análisis intensivo puede competir por recursos con las operaciones cotidianas. Por eso se suele copiar información hacia un data warehouse con ETL (extracción, transformación y carga) o CDC (captura de cambios). Los jobs periódicos introducen un desfase entre actualizaciones; CDC puede transmitir cambios continuamente, pero sigue siendo una integración a gestionar.
 
-TiDB aborda ambos problemas con una arquitectura distribuida y, cuando se incorpora TiFlash, con almacenamiento especializado para transacciones y análisis. La publicación técnica de 2020, *TiDB: A Raft-based HTAP Database*, describe esta segunda etapa de su evolución. [55, 56]
+### A.4. ¿Qué propone TiDB?
 
-### A.2. ¿Qué tipo de base de datos es?
+TiDB combina procesamiento transaccional y analítico en un mismo sistema lógico: HTAP (*Hybrid Transactional/Analytical Processing*). TiKV conserva la representación orientada a filas; TiFlash mantiene réplicas columnares de las tablas seleccionadas. La publicación técnica de 2020 describe esta arquitectura. [55, 60]
 
-TiDB es un sistema de gestión de bases de datos **relacional, SQL distribuido y de código abierto**. Utiliza el protocolo MySQL y admite numerosas características de su dialecto SQL, pero no es MySQL instalado en varios servidores ni un fork de InnoDB. [24, 26, 56]
+![Figura 14. Arquitectura tradicional frente a HTAP](/data-lens/estado-del-arte/figuras/tidb-flujo-analitico.svg)
 
-| Concepto | Significado en TiDB |
-| --- | --- |
-| Modelo de datos | Relacional: tablas, filas, columnas, índices y relaciones. |
-| Interfaz | SQL y protocolo MySQL, con diferencias de compatibilidad. |
-| Motor transaccional | TiKV, almacenamiento distribuido de clave-valor que representa los datos relacionales. |
-| Motor analítico | TiFlash, almacenamiento columnar distribuido para consultas analíticas. |
-| Distribución | Los componentes cooperan a través de la red; la aplicación puede consultar una sola base lógica. |
-| HTAP | Capacidad de ejecutar procesamiento transaccional y analítico sobre los datos operacionales mediante motores especializados. |
+*Figura 14. Arquitectura tradicional frente a HTAP. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/tidb-flujo-analitico.drawio).
 
-La distinción importante es entre el modelo visible para el usuario y la representación física interna: una tabla SQL no deja de ser relacional porque sus registros se codifiquen como claves y valores dentro de TiKV.
+El beneficio es evitar, cuando se quieren analizar los mismos datos operacionales, una integración externa hacia otro motor analítico. TiDB no elimina las transformaciones de negocio: limpiar datos, consolidar sistemas distintos o construir modelos analíticos empresariales puede seguir requiriendo pipelines. Tampoco reemplaza Power BI, QuickSight u otra herramienta de visualización.
 
-### A.3. Arquitectura: cómo se organizan sus componentes
+### A.5. ¿Cómo funciona internamente?
 
-La siguiente figura representa la arquitectura clásica de TiDB. Se utiliza como base conceptual; las ofertas administradas pueden incorporar componentes y mecanismos adicionales.
+![Figura 15. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
 
-![Figura 13. Componentes principales de TiDB](/data-lens/estado-del-arte/figuras/arquitectura-tidb.svg)
+*Figura 15. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
 
-*Figura 13. Componentes principales de TiDB. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/arquitectura-tidb.drawio).
+El servidor TiDB recibe SQL, construye el plan de ejecución y reúne los resultados. TiKV guarda registros e índices codificados como claves y valores; PD mantiene la coordinación de fragmentos y marcas de tiempo; TiFlash almacena réplicas columnares y procesa consultas analíticas. [56–60]
 
-| Componente | Qué hace | Por qué existe |
-| --- | --- | --- |
-| TiDB Server | Recibe SQL, construye planes de ejecución y combina los resultados. | Separa el procesamiento de consultas del almacenamiento persistente. |
-| TiKV | Conserva registros e índices codificados como clave-valor, organizados en fragmentos replicados. | Permite distribuir escrituras y almacenamiento con consistencia. |
-| Placement Driver (PD) | Mantiene información de la distribución de datos, coordina su ubicación y asigna marcas de tiempo transaccionales. | Permite localizar los datos y administrar el equilibrio y la replicación del clúster. |
-| TiFlash | Mantiene réplicas columnares de tablas seleccionadas y procesa operaciones analíticas. | Reduce el trabajo de leer y agregar grandes volúmenes de datos desde el motor transaccional. |
+Los servidores SQL no guardan de forma persistente los registros de usuario en la arquitectura clásica. Se puede escalar el cómputo SQL, el almacenamiento transaccional y la capacidad analítica por separado. La mejora no es necesariamente proporcional y depende de la red, los índices, la distribución y el patrón de carga.
 
-**Separación de cómputo y almacenamiento.** En la arquitectura clásica, los servidores SQL no guardan de forma persistente los registros de usuario. Por ello se pueden agregar servidores TiDB si el cuello de botella está en el procesamiento de consultas, o nodos de almacenamiento si el problema está en capacidad y trabajo de almacenamiento. La mejora no es necesariamente proporcional: depende del patrón de acceso, la red y la distribución de la carga. [56–58]
+Por ejemplo, al buscar una venta por identificador, el servidor SQL localiza el fragmento correspondiente con información de distribución y solicita el registro a TiKV. Al calcular el total por sucursal, el optimizador puede elegir TiFlash si resulta menos costoso. La aplicación y el analista utilizan la misma interfaz SQL.
 
-#### ¿Cómo se ejecuta una consulta?
+### A.6. ¿Cómo se habilita la analítica en la práctica?
 
-Supongamos que una aplicación solicita el pedido número 105:
+Supongamos que ya migramos la aplicación a TiDB y tenemos tablas ventas, productos, clientes y usuarios. No basta con que la base sea distribuida para disponer de analítica columnar: en la arquitectura clásica se necesitan nodos TiFlash y habilitar las réplicas de las tablas que interesan.
 
-1. La aplicación envía una consulta SQL a un servidor TiDB mediante un cliente compatible.
-2. El servidor interpreta la instrucción y decide un plan de ejecución, por ejemplo utilizar el índice de la clave primaria.
-3. A partir de la información de distribución, que puede estar en caché y se mantiene con ayuda de PD, localiza el fragmento correspondiente.
-4. TiKV recupera el registro; el servidor SQL devuelve el resultado a la aplicación.
+![Figura 16. Replicación selectiva hacia TiFlash](/data-lens/estado-del-arte/figuras/tidb-replicas-selectivas.svg)
 
-Una consulta compleja puede necesitar datos de múltiples fragmentos. El motor intenta ejecutar operaciones cerca de los datos cuando es posible y reunir resultados parciales, reduciendo transferencias innecesarias. [57]
+*Figura 16. Replicación selectiva hacia TiFlash. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/tidb-replicas-selectivas.drawio).
 
-### A.4. Distribución de datos, consistencia y tolerancia a fallos
-
-TiKV organiza el espacio ordenado de claves en intervalos llamados **Regions**. Una Region es una unidad interna de almacenamiento y distribución; no equivale a una región geográfica de AWS ni necesariamente a una tabla completa. PD coordina la ubicación de estos fragmentos, que pueden dividirse, moverse y reequilibrarse a medida que crece el clúster. [58]
-
-Cada Region se replica mediante Raft, un protocolo de consenso distribuido. En un ejemplo simplificado con tres réplicas votantes, una actúa como líder y las demás reciben los cambios. El acuerdo de una mayoría permite confirmar modificaciones; si el líder falla y sigue existiendo una mayoría disponible, puede elegirse otro. Sin mayoría, el grupo afectado no puede seguir confirmando escrituras normalmente.
-
-| Mecanismo | Problema que aborda |
-| --- | --- |
-| Particionamiento en Regions | Evitar concentrar todos los datos en un solo nodo. |
-| Replicación por Raft | Mantener un historial acordado entre réplicas de un fragmento. |
-| Transacciones distribuidas | Coordinar cambios atómicos que pueden involucrar varios fragmentos. |
-| MVCC (control de concurrencia multiversión) | Conservar versiones para que las lecturas puedan operar sobre vistas consistentes. |
-| Marcas de tiempo | Ordenar versiones y coordinar vistas transaccionales. |
-
-Raft y las transacciones distribuidas cumplen funciones distintas: Raft replica cada grupo, mientras que el protocolo transaccional coordina operaciones que pueden abarcar varios grupos. TiDB admite modos de transacción optimista y pesimista; la semántica de aislamiento y los conflictos deben revisarse para cada aplicación. [58, 59]
-
-**Ejemplo de transferencia.** Descontar dinero de una cuenta y abonarlo en otra exige que ambas modificaciones se confirmen como una unidad, aunque los registros estén en nodos distintos. Esta propiedad evita que el diseño de la aplicación dependa de conocer la ubicación física de cada cuenta.
-
-La alta disponibilidad no es equivalente a un respaldo: una eliminación accidental puede propagarse a las réplicas. Por ello siguen siendo necesarios respaldos, pruebas de restauración y una estrategia de recuperación ante desastres.
-
-### A.5. HTAP: por qué existen dos motores de almacenamiento
-
-OLTP (*Online Transaction Processing*) corresponde a operaciones transaccionales cortas y frecuentes, como insertar un pedido o actualizar inventario. OLAP (*Online Analytical Processing*) corresponde a consultas que suelen recorrer y agregar muchas filas para generar informes. HTAP (*Hybrid Transactional/Analytical Processing*) intenta atender ambas cargas dentro de un mismo sistema de datos. [55, 60]
-
-| Aspecto | OLTP — TiKV | OLAP — TiFlash |
-| --- | --- | --- |
-| Ejemplo | Consultar el pedido 105. | Calcular ventas por categoría durante un año. |
-| Patrón predominante | Acceso selectivo a registros e índices. | Escaneo de conjuntos amplios y agregaciones. |
-| Organización | Orientada a filas desde la perspectiva relacional. | Orientada a columnas. |
-| Beneficio | Acceso eficiente a los atributos de registros concretos. | Leer únicamente las columnas requeridas y ejecutar cálculos analíticos. |
-
-Supongamos una tabla pedidos con identificador, cliente, fecha, estado y monto. Para recuperar un pedido completo interesa acceder al registro individual. Para calcular el total de ventas por fecha interesan principalmente fecha y monto; un motor columnar puede evitar leer otros atributos.
-
-TiFlash no es una base independiente que la aplicación deba alimentar manualmente. En la arquitectura clásica recibe los cambios de TiKV mediante réplicas Raft de tipo *learner*. La replicación es asíncrona, pero el mecanismo de lectura consistente controla que la réplica pueda atender la versión solicitada. Esto no implica ausencia de retrasos: una consulta puede esperar a que la réplica alcance la versión necesaria. TiFlash debe configurarse para las tablas que lo requieran. [55, 60]
-
-El optimizador SQL puede escoger un motor según el plan de ejecución. El objetivo es mantener una visión lógica común de los datos, reducir la necesidad de duplicar ciertos pipelines y evitar parte de la competencia por recursos entre transacciones y análisis. No elimina por definición los almacenes analíticos externos ni los procesos de integración de datos.
-
-### A.6. Ejemplo integral: pedidos y análisis de ventas
-
-El siguiente SQL es ilustrativo; no corresponde a una prueba ejecutada ni a un benchmark.
+Con un clúster que incluya TiFlash, se puede solicitar una réplica columnar por tabla:
 
 ```sql
-CREATE TABLE pedidos (
-  id BIGINT PRIMARY KEY,
-  fecha DATE NOT NULL,
-  categoria VARCHAR(100),
-  monto DECIMAL(12, 2) NOT NULL
-);
-
-INSERT INTO pedidos VALUES
-  (105, '2026-12-09', 'Tecnologia', 35000.00);
-
--- Lectura transaccional
-SELECT * FROM pedidos WHERE id = 105;
-
--- Habilitar una replica analitica donde exista TiFlash
-ALTER TABLE pedidos SET TIFLASH REPLICA 1;
-
--- Consulta analitica
-SELECT categoria, SUM(monto) AS ventas
-FROM pedidos
-GROUP BY categoria;
-
--- Inspeccionar el plan elegido por el optimizador
-EXPLAIN SELECT categoria, SUM(monto)
-FROM pedidos GROUP BY categoria;
+ALTER TABLE ventas SET TIFLASH REPLICA 1;
+ALTER TABLE productos SET TIFLASH REPLICA 1;
 ```
 
-La inserción y la consulta por identificador ilustran la operación transaccional. Una vez disponible la réplica analítica, la agregación podría ejecutarse mediante TiFlash si el optimizador lo considera conveniente. EXPLAIN permite comprobar el plan en lugar de asumir que toda consulta analítica utiliza automáticamente ese motor. [61]
+TiDB copia los datos existentes y mantiene los cambios posteriores sin que el usuario programe jobs de replicación. Antes de utilizar la réplica se comprueba su disponibilidad:
 
-### A.7. TiDB frente a otras alternativas
+```sql
+SELECT TABLE_NAME, AVAILABLE, PROGRESS
+FROM information_schema.TIFLASH_REPLICA
+WHERE TABLE_SCHEMA = DATABASE();
+```
 
-| Tecnología | Diferencia respecto de TiDB | Cuándo considerarla |
+Luego se pueden ejecutar consultas sobre las mismas tablas. Por ejemplo, suponiendo que ventas tiene id, sucursal y monto:
+
+```sql
+-- Consulta operacional
+SELECT * FROM ventas WHERE id = 105;
+
+-- Consulta analítica y revisión del motor elegido
+EXPLAIN SELECT sucursal, SUM(monto)
+FROM ventas GROUP BY sucursal;
+
+-- Sugerencia explícita al optimizador
+SELECT /*+ READ_FROM_STORAGE(TIFLASH[ventas]) */
+       sucursal, SUM(monto)
+FROM ventas GROUP BY sucursal;
+```
+
+El optimizador estima los costos, no clasifica las consultas por la identidad del usuario. Puede elegir TiKV, TiFlash o combinarlos cuando corresponda; la sugerencia de almacenamiento está sujeta a disponibilidad y restricciones del plan. EXPLAIN permite comprobar el motor usado. Los ejemplos son ilustrativos, no pruebas ejecutadas. [61, 65, 66]
+
+### A.7. ¿La réplica se actualiza en tiempo real?
+
+TiFlash recibe cambios de TiKV continuamente mediante réplicas Raft de tipo learner. La replicación es asíncrona: una venta puede confirmarse en TiKV antes de que aparezca físicamente en TiFlash. Sin embargo, una lectura consistente verifica que la réplica haya alcanzado la versión solicitada y puede esperar si está atrasada. [60, 65]
+
+Ejemplo conceptual, con tiempos ficticios:
+
+| Momento | Qué ocurre |
+| --- | --- |
+| 12:00:00.000 | TiKV confirma una venta. |
+| 12:00:00.050 | El analista inicia una consulta consistente. |
+| 12:00:00.100 | TiFlash alcanza la versión solicitada. |
+| Después | La consulta puede continuar incluyendo esa venta. |
+
+La ventaja frente a un ETL periódico no es una garantía de latencia cero, sino que la replicación y la consistencia se gestionan internamente. Si el retraso es excesivo, la consulta puede agotar el tiempo de espera. Sigue siendo necesario monitorizar la replicación. Las lecturas históricas o configuradas para aceptar datos antiguos tienen otra semántica.
+
+### A.8. ¿Qué ofrece AWS para resolver algo parecido?
+
+Para SQL distribuido, Amazon Aurora DSQL y Aurora PostgreSQL Limitless son alternativas de AWS con arquitecturas distintas. Para la necesidad concreta de registrar transacciones y analizarlas sin construir un pipeline de replicación propio, la comparación más útil es Aurora con Redshift mediante Zero-ETL. [1, 44–46, 67, 68]
+
+![Figura 17. Aurora y Redshift conectados mediante Zero-ETL](/data-lens/estado-del-arte/figuras/tidb-aws-zero-etl.svg)
+
+*Figura 17. Aurora y Redshift conectados mediante Zero-ETL. Elaboración propia; representación conceptual.* [Archivo editable draw.io](/data-lens/estado-del-arte/figuras/tidb-aws-zero-etl.drawio).
+
+Aurora Serverless puede atender las operaciones de la aplicación y Redshift Serverless las consultas analíticas. AWS gestiona la replicación hacia Redshift y describe esta capacidad como analítica casi en tiempo real. Se deben configurar la integración, los permisos y las versiones y regiones compatibles.
+
+| Aspecto | TiDB con TiFlash | Aurora + Redshift Zero-ETL |
 | --- | --- | --- |
-| MySQL / InnoDB | Motor relacional tradicional; las réplicas o estrategias de fragmentación tienen modelos operativos distintos. | Aplicaciones con requisitos conocidos y capacidad suficiente en una arquitectura más simple. |
-| Amazon Aurora MySQL | Servicio administrado compatible con MySQL que separa el cómputo del almacenamiento distribuido, con topología de escritura y lectura propia. | Aplicaciones centradas en AWS que buscan operación administrada y compatibilidad con MySQL. |
-| CockroachDB | SQL distribuido con interfaz compatible con PostgreSQL y diseño transaccional propio. | Aplicaciones que requieren SQL distribuido y prefieren el ecosistema PostgreSQL. |
-| Data warehouse (por ejemplo, Amazon Redshift) | Especializado en análisis de grandes volúmenes, habitualmente alimentado desde otras fuentes. | Analítica empresarial, múltiples orígenes e históricos extensos. |
-| TiDB | Combina distribución transaccional y almacenamiento analítico dentro de la arquitectura clásica. | Cargas relacionales con crecimiento horizontal o necesidades mixtas justificadas. |
+| Transacciones | TiKV | Aurora |
+| Analítica | TiFlash | Redshift |
+| Replicación | Interna y continua | Integración administrada y asíncrona |
+| Interfaz | Una base lógica y un optimizador SQL | Dos servicios y conexiones distintas |
+| Frescura | Lectura consistente con la versión solicitada; puede esperar | Depende de la llegada de cambios al destino |
+| Visualización | Herramienta externa | Herramienta externa |
+| Portabilidad | Motor comunitario desplegable en varias infraestructuras | Servicios propietarios de AWS |
 
-La comparación es arquitectónica, no un ranking de rendimiento. No se puede afirmar que TiDB sea más rápido o más barato en todos los escenarios. La decisión requiere medir la carga real, latencia, volumen, concurrencia, disponibilidad y costo total. [24–26, 44–46, 56, 62]
+Zero-ETL no es un HTAP integrado como TiDB y no elimina las transformaciones de negocio. La comparación es funcional, no una equivalencia de rendimiento o consistencia.
 
-### A.8. Despliegue y relación con AWS
+### A.9. ¿Cómo se despliega y qué se paga?
 
-TiDB y TiDB Cloud no son lo mismo. El primero es el sistema de base de datos; el segundo es la oferta administrada de PingCAP.
+TiDB y TiDB Cloud son distintos. El motor comunitario puede instalarse sobre infraestructura propia o máquinas virtuales EC2 (con discos persistentes EBS en una arquitectura clásica). S3 puede usarse para respaldos, no como sustituto directo de los servidores del clúster clásico. También se puede operar sobre Kubernetes, por ejemplo EKS. TiDB Cloud es el servicio administrado de PingCAP; BYOC permite separar el plano de datos en la cuenta cloud del cliente del plano administrado, sujeto a la oferta. [25, 56, 63]
 
-| Modalidad | Qué significa |
-| --- | --- |
-| TiDB Self-Managed | La organización instala y opera los componentes en infraestructura propia o cloud, por ejemplo máquinas EC2. |
-| TiDB Cloud | PingCAP ofrece modalidades administradas en proveedores cloud compatibles, con capacidades que dependen del producto contratado. |
-| TiDB Cloud BYOC (Bring Your Own Cloud) | Separa el plano administrado por PingCAP del plano de datos desplegado en la cuenta cloud del cliente, según las condiciones de la oferta. |
+| Concepto | Arquitectura tradicional AWS | TiDB autogestionado |
+| --- | --- | --- |
+| Cómputo y almacenamiento operacional | RDS o Aurora | EC2 y EBS para TiDB/TiKV |
+| Replicación hacia analítica | Glue, CDC u otra integración | Interna |
+| Cómputo y almacenamiento analítico | Redshift | EC2 y EBS para TiFlash |
+| Coordinación y disponibilidad | Servicios administrados | Nodos PD, réplicas y operación |
+| Visualización | Power BI / QuickSight | Power BI / QuickSight |
 
-Ejecutar TiDB sobre AWS no lo convierte en un motor de Amazon RDS ni en Amazon Aurora. Es necesario distinguir quién opera el clúster, dónde residen los datos, qué conectividad se requiere y quién mantiene respaldos, actualizaciones y controles de acceso. Las regiones, modalidades y funciones disponibles deben verificarse antes de contratar. La arquitectura clásica explicada aquí tampoco debe extrapolarse sin comprobación a cada producto TiDB Cloud ni a la arquitectura TiDB X. [25, 56, 63]
+El código abierto evita una licencia del motor comunitario, pero no el costo de máquinas, almacenamiento, red, copias, mantenimiento ni personal. TiFlash necesita recursos adicionales. Con Zero-ETL tampoco hace falta mantener un pipeline propio; se pagan los recursos y operaciones aplicables de Aurora y Redshift. Un servicio cloud administrado puede reducir la carga operativa y ofrecer modelos de cobro diferentes. No se presentan cifras de costos porque faltan región, volumen, carga y requisitos de disponibilidad.
 
-### A.9. Búsqueda vectorial e inteligencia artificial
+### A.10. ¿Cuándo conviene y cuándo no?
 
-TiDB también documenta capacidades de almacenamiento y búsqueda de vectores para modalidades compatibles. Un embedding representa numéricamente un texto, imagen u otro contenido; una consulta de similitud recupera elementos cercanos en ese espacio vectorial. La base puede almacenar el vector junto con identificadores y metadatos relacionales, permitiendo combinar filtros SQL con recuperación semántica. [64]
+TiDB puede ser útil para comercio electrónico, servicios financieros o plataformas SaaS con muchas escrituras, crecimiento horizontal y dashboards operacionales sobre datos recientes. También puede ser útil cuando se requiere SQL distribuido sin analítica columnar.
 
-En una aplicación RAG, un modelo de embeddings transforma documentos y consultas en vectores; la aplicación recupera los fragmentos pertinentes de la base y se los entrega al modelo generativo como contexto. PingCAP publica un ejemplo que combina TiDB Vector Search con Amazon Bedrock. Esto es una integración a través de la aplicación, no evidencia de que TiDB sea un vector store nativo de Amazon Bedrock Knowledge Bases. [27, 64]
+No existe una cantidad mínima de registros para usar TiDB. Una aplicación pequeña puede funcionar correctamente, pero si PostgreSQL o MySQL satisfacen sus requisitos, la complejidad distribuida puede no compensar. Un data warehouse especializado puede ser preferible para analítica empresarial con múltiples fuentes, históricos y transformaciones extensas.
 
-Las capacidades exactas de índices, dimensiones, distancias, versiones y planes requieren revisar la documentación correspondiente. El motor analítico TiFlash y la búsqueda vectorial son conceptos diferentes: el primero sirve a cargas analíticas columnares y la segunda busca similitud entre representaciones numéricas.
+Antes de adoptarlo conviene medir latencia, concurrencia, patrones de acceso, compatibilidad SQL, costo total y disponibilidad. No se ha ejecutado un benchmark en esta investigación.
 
-### A.10. Ventajas, limitaciones y criterios de adopción
+### A.11. ¿Qué aporta a la inteligencia artificial y a la soberanía digital?
 
-| Ventajas potenciales | Limitaciones y condiciones |
-| --- | --- |
-| Crecimiento horizontal de capacidad SQL y almacenamiento. | Coordinación distribuida, latencia de red y posibles concentraciones de carga en claves específicas. |
-| Compatibilidad con clientes y numerosas consultas MySQL. | No existe equivalencia completa: se deben probar características, procedimientos almacenados, semántica de transacciones y herramientas de migración. |
-| Replicación y recuperación ante fallos de nodos. | Depende de disponer de una topología adecuada, réplicas suficientes y mecanismos operativos de recuperación. |
-| Analítica sobre datos operacionales con TiFlash. | Almacenamiento adicional, retraso de replicación y consumo de recursos de las réplicas analíticas. |
-| Posibilidad de reunir datos relacionales y vectores. | La funcionalidad concreta depende de la versión y modalidad; no sustituye automáticamente a soluciones vectoriales especializadas. |
+TiDB documenta capacidades de almacenamiento y búsqueda vectorial en modalidades compatibles. Es posible guardar embeddings junto con metadatos relacionales y aplicar filtros SQL para recuperar fragmentos en una aplicación RAG. PingCAP publica una integración mediante la aplicación con Amazon Bedrock; no demuestra que sea un vector store nativo de Bedrock Knowledge Bases. La búsqueda vectorial y TiFlash son capacidades diferentes. [27, 64]
 
-TiDB merece evaluación cuando una aplicación relacional enfrenta restricciones reales de escala o necesita combinar transacciones y análisis con datos recientes. Para una aplicación pequeña, de carga estable y sin consultas analíticas exigentes, un sistema relacional convencional puede ser más sencillo y económico.
+El código abierto, el despliegue propio y el control sobre la ubicación de las réplicas pueden favorecer la portabilidad y la soberanía tecnológica. No garantizan cumplimiento: es necesario verificar ubicación de datos y respaldos, cifrado, llaves, accesos administrativos, telemetría y transferencias. Las modalidades de TiDB Cloud y TiDB X pueden tener arquitecturas y capacidades distintas; no se debe extrapolar automáticamente la descripción clásica.
 
-Antes de adoptarlo conviene probar el rendimiento de las consultas, medir latencias de escritura y lectura, comprobar compatibilidad SQL, simular fallos, verificar restauraciones y estimar el costo del clúster. Esta investigación explica los mecanismos y sus compromisos; no acredita resultados experimentales ni constituye una recomendación de compra.
+### A.12. Síntesis
 
-### A.11. Síntesis para recordar
-
-TiDB es una base de datos relacional distribuida que separa el procesamiento SQL de la persistencia. TiKV distribuye y replica los datos transaccionales; PD coordina su ubicación y las marcas de tiempo; TiFlash añade una representación columnar para analítica. El sistema busca que el crecimiento y las cargas mixtas no obliguen necesariamente a fragmentar manualmente la aplicación o mantener una base analítica completamente separada.
-
-Para profundizar, se recomienda comenzar por la introducción oficial [56], continuar con la arquitectura y el almacenamiento [57, 58] y terminar con la publicación técnica de 2020 [55]. Las referencias [59–64] permiten explorar transacciones, HTAP, despliegue y búsqueda vectorial.
+TiDB no inventa la capacidad de registrar y analizar datos: reúne SQL distribuido, almacenamiento transaccional y réplicas analíticas dentro de una arquitectura común. Su valor aparece cuando esa integración reduce trabajo operativo o permite escalar una carga que de otro modo exigiría componentes adicionales. AWS ofrece alternativas funcionales, especialmente Aurora con Redshift Zero-ETL, pero con servicios separados.
 
 ## Referencias
 
-Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de la investigación documental previa; el alcance y la disponibilidad de servicios cloud pueden variar. Fecha de corte de esta edición: 9 de diciembre de 2026.
+Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de la investigación documental previa; el alcance y la disponibilidad de servicios cloud pueden variar. Fecha de corte de esta edición: 15 de diciembre de 2026.
 
 1. AWS. [Choosing an AWS database service](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html).
 2. AWS. [Shared responsibility](https://docs.aws.amazon.com/wellarchitected/latest/framework/shared-responsibility.html).
@@ -945,5 +929,10 @@ Fuentes de consulta técnica y conceptual. Enlaces consultados o recuperados de 
 62. Cockroach Labs. [Architecture Overview](https://www.cockroachlabs.com/docs/stable/architecture/overview).
 63. PingCAP. [What is TiDB Cloud](https://docs.pingcap.com/tidbcloud/tidb-cloud-intro/) y [TiDB Cloud Glossary](https://docs.pingcap.com/tidbcloud/tidb-cloud-glossary/).
 64. PingCAP. [Vector Search Overview](https://docs.pingcap.com/tidbcloud/vector-search-overview/).
+
+65. PingCAP. [Create TiFlash Replicas](https://docs.pingcap.com/tidb/stable/create-tiflash-replicas/).
+66. PingCAP. [Use TiDB to Read TiFlash Replicas](https://docs.pingcap.com/tidb/stable/use-tidb-to-read-tiflash/).
+67. AWS. [Aurora zero-ETL integrations with Amazon Redshift](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.redshift.html).
+68. AWS. [Getting started with Aurora zero-ETL integrations](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/zero-etl.setting-up.html).
 
 **Nota de alcance editorial:** edición de consulta ampliada, basada en una síntesis de la investigación de gobernanza, RAG, marcos, herramientas y trazabilidad previamente realizada, ampliada con fundamentos cloud y un catálogo tecnológico. Se preservan los antecedentes originales fuera de este documento.
