@@ -12,9 +12,13 @@ test('State of the art covers all nine sections, appendix and references',()=>{
   for(const icon of icons) assert.ok(script.includes(icon),'Missing icon mapping: '+icon);
 });
 
-test('All thirteen figures have SVG and editable draw.io files',()=>{
+test('All documented figures have SVG and editable draw.io files',()=>{
  const figures=[...md.matchAll(/!\[[^\]]*\]\(\/data-lens\/estado-del-arte\/figuras\/([^ )]+)\.svg\)/g)].map(m=>m[1]);
- assert.equal(figures.length,13);
+ assert.ok(figures.length>=17,'Missing documented figures');
+ assert.equal(new Set(figures).size,figures.length,'Duplicate figure asset');
+ for(const required of ['tidb-distribucion','tidb-flujo-analitico','arquitectura-tidb','tidb-replicas-selectivas','tidb-aws-zero-etl']) assert.ok(figures.includes(required),'Missing TiDB figure: '+required);
+ const ids=[...md.matchAll(/!\[Figura (\d+)\./g)].map(m=>Number(m[1]));
+ assert.deepEqual(ids,Array.from({length:figures.length},(_,i)=>i+1),'Figure numbering must be sequential');
  for(const f of figures){assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.svg','utf8'),/<svg /);assert.match(readFileSync('public/estado-del-arte/figuras/'+f+'.drawio','utf8'),/<mxGraphModel/);}
 });
 test('PDF uses the full document and the chapter layout does not use the prototype nav',()=>{
@@ -43,6 +47,4 @@ test('Indicator derivation uses the report figures and a grounded calculation ex
  assert.match(md,/20 \/ 100 × 100 = 20 %/);
  assert.match(md,/ListIngestionJobs/);assert.match(md,/ListObjectsV2/);
  assert.match(md,/retiró los dos enriquecimientos opcionales/);
- const ids=[...md.matchAll(/!\[Figura (\d+)\./g)].map(m=>Number(m[1]));
- assert.deepEqual(ids,Array.from({length:13},(_,i)=>i+1));
 });
