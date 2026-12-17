@@ -69,6 +69,7 @@ jobs:
           cp preview-src/dist/index.html dist/preview/index.html
           cp -a preview-src/dist/vertical dist/preview/
           cp -a preview-src/dist/estado-del-arte/figuras dist/preview/estado-del-arte/
+          cp -a preview-src/dist/estado-del-arte/icons dist/preview/estado-del-arte/
           if [ -d preview-src/dist/_astro ]; then
             cp -a preview-src/dist/_astro dist/preview/
           fi
