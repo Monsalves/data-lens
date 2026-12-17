@@ -76,6 +76,22 @@ jobs:
       - name: Validar artefacto de la vertical y sus enlaces
         if: github.event_name != 'pull_request'
         run: node preview-src/scripts/validate-vertical.mjs --preview
+      - name: Pruebas de navegador de la vertical (PR)
+        if: github.event_name == 'pull_request' && hashFiles('scripts/vertical-ux-browser.mjs') != ''
+        run: |
+          npm install --no-save --package-lock=false playwright-core@1.56.1
+          node scripts/vertical-ux-browser.mjs
+      - name: Pruebas de navegador de la vista previa
+        if: github.event_name != 'pull_request' && hashFiles('preview-src/scripts/vertical-ux-browser.mjs') != ''
+        run: |
+          npm --prefix preview-src install --no-save --package-lock=false playwright-core@1.56.1
+          node preview-src/scripts/vertical-ux-browser.mjs --preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vertical-ux-capturas
+          path: ux-screenshots/
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
