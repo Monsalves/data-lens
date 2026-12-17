@@ -9,7 +9,7 @@ const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 const related=measurements.filter(x=>x.pillar===m.pillar&&x.id!==m.id);
 ---
 <VerticalLayout title={m.title} active="mediciones">
-<article class="metric-detail">
+<article class="metric-detail" data-pillar-color={String([...new Set(measurements.map(x=>x.pillar))].indexOf(m.pillar))}>
 <div class="breadcrumbs"><a href={base}>Inicio</a> / <a href={base+'vertical/mediciones/'}>Catálogo de mediciones</a></div>
 <div class="eyebrow">{m.pillar} · {m.id} · E6 v1.1</div><h1 class="metric-title">{m.title}</h1><p class="lead">{m.purpose}</p>
 <div class="note"><strong>Buena práctica de referencia</strong><p>{detail.practice}</p></div>

@@ -25,4 +25,4 @@ const flow=flows[topic.slug];
 <nav class="pager" aria-label="Temas anterior y siguiente">{previous?<a href={base+'vertical/'+previous.slug+'/'}>← {previous.title}</a>:<a href={base}>← Inicio</a>}{next&&<a href={base+'vertical/'+next.slug+'/'}>{next.title} →</a>}</nav>
 </VerticalLayout>
 
-<style>.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:white}table{width:100%;border-collapse:collapse;min-width:470px;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}thead th{background:#eaf2f6}tbody tr:last-child>*{border-bottom:0}</style>
+<style>.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--surface)}table{width:100%;border-collapse:collapse;min-width:470px;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}thead th{background:var(--surface-alt)}tbody tr:last-child>*{border-bottom:0}</style>

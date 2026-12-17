@@ -7,6 +7,12 @@ const toggle=document.querySelector<HTMLButtonElement>('#sidebar-toggle');
 const sidebar=document.querySelector<HTMLElement>('#vertical-sidebar');
 const scrim=document.querySelector<HTMLButtonElement>('.sidebar-scrim');
 const storage={get:(key:string,local=false)=>{try{return (local?localStorage:sessionStorage).getItem(key)}catch{return null}},set:(key:string,value:string,local=false)=>{try{(local?localStorage:sessionStorage).setItem(key,value)}catch{}}};
+const themeButton=document.querySelector<HTMLButtonElement>('#theme-toggle');
+function updateTheme(){const dark=root.dataset.theme==='dark';themeButton?.setAttribute('aria-pressed',String(dark));themeButton?.setAttribute('aria-label',dark?'Activar modo claro':'Activar modo oscuro');}
+themeButton?.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';storage.set('vertical-theme',root.dataset.theme,true);updateTheme();});
+window.addEventListener('pageshow',()=>{const stored=storage.get('vertical-theme',true);if(stored)root.dataset.theme=stored;updateTheme();});
+window.addEventListener('storage',e=>{if(e.key==='vertical-theme'){root.dataset.theme=e.newValue==='dark'?'dark':'light';updateTheme();}});
+updateTheme();
 const key='vertical:page:'+location.pathname;
 const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function updateNav(){const open=media.matches?root.dataset.mobileNav==='open':root.dataset.sidebar!=='closed';toggle?.setAttribute('aria-expanded',String(open));if(sidebar)sidebar.inert=!open;if(scrim)scrim.hidden=!(media.matches&&open);}
