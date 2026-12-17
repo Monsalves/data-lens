@@ -1,0 +1,28 @@
+---
+import VerticalLayout from '../../components/VerticalLayout.astro';
+import VerticalLearn from '../../components/VerticalLearn.astro';
+import VerticalEvaluate from '../../components/VerticalEvaluate.astro';
+import VerticalApply from '../../components/VerticalApply.astro';
+import VerticalResearch from '../../components/VerticalResearch.astro';
+import {topics} from '../../lib/vertical';
+export function getStaticPaths(){return topics.map(topic=>({params:{tema:topic.slug},props:{topic}}));}
+const {topic}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+const index=topics.findIndex(t=>t.slug===topic.slug);
+const previous=topics[index-1], next=topics[index+1];
+const flows:Record<string,string[]>={'fundamentos':['Generar','Almacenar','Transformar','Consumir','Conservar / eliminar'],'arquitecturas':['Fuentes','Ingesta','Almacén','Procesamiento','Consumo'],'diagnostico':['Buenas prácticas','Criterios','Mediciones','Evidencia','Diagnóstico'],'data-lens':['Usuario autenticado','Servicio Data Lens','Consulta autorizada AWS','Diagnóstico'],'caso':['S3','Ingesta','Knowledge Base','Índice','Consulta']};
+const flow=flows[topic.slug];
+---
+<VerticalLayout title={topic.title} active={topic.slug}>
+<div class="breadcrumbs"><a href={base}>Inicio</a> / {topic.area}</div>
+<div class="eyebrow">{String(index+1).padStart(2,'0')} · {topic.area}</div><h1>{topic.title}</h1><p class="lead">{topic.lead}</p>
+{flow&&<div class="flow" aria-label="Flujo conceptual">{flow.map((label,i)=><><span>{label}</span>{i<flow.length-1&&<b aria-hidden="true">→</b>}</>)}</div>}
+{topic.figure&&<figure class="figure"><img src={base+topic.figure} alt={topic.figureAlt}/><figcaption>{topic.figureAlt}</figcaption></figure>}
+{topic.areaSlug==='aprender'?<VerticalLearn slug={topic.slug}/>:topic.areaSlug==='evaluar'?<VerticalEvaluate slug={topic.slug}/>:topic.areaSlug==='aplicar'?<VerticalApply slug={topic.slug}/>:<VerticalResearch slug={topic.slug}/>}
+{topic.slug==='sistemas-de-datos'&&<section><h2>Comparación de cargas de trabajo</h2><div class="table-scroll"><table><thead><tr><th>Aspecto</th><th>OLTP</th><th>OLAP</th><th>HTAP</th></tr></thead><tbody><tr><th>Operaciones</th><td>Breves y concurrentes</td><td>Agregaciones extensas</td><td>Mixtas</td></tr><tr><th>Prioridad</th><td>Latencia e integridad</td><td>Rendimiento analítico</td><td>Aislamiento y equilibrio</td></tr><tr><th>Ejemplo</th><td>PostgreSQL</td><td>Redshift</td><td>TiDB</td></tr><tr><th>Uso</th><td>Registrar compras</td><td>Analizar ventas</td><td>Analizar ventas recientes</td></tr></tbody></table></div></section>}
+<div class="note"><strong>Idea clave</strong><p>{topic.takeaway}</p></div>
+<h2>Fuentes y lecturas</h2><ul class="sources">{topic.sources.map(([label,url])=><li><a href={url}>{label}</a></li>)}</ul>
+<nav class="pager" aria-label="Temas anterior y siguiente">{previous?<a href={base+'vertical/'+previous.slug+'/'}>← {previous.title}</a>:<a href={base}>← Inicio</a>}{next&&<a href={base+'vertical/'+next.slug+'/'}>{next.title} →</a>}</nav>
+</VerticalLayout>
+
+<style>.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--surface)}table{width:100%;border-collapse:collapse;min-width:470px;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}thead th{background:var(--surface-alt)}tbody tr:last-child>*{border-bottom:0}</style>

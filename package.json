@@ -12,7 +12,7 @@
     "dev": "astro dev --host 127.0.0.1",
     "prebuild": "npm run sync && node scripts/estado-arte-assets.mjs",
     "build": "astro build",
-    "postbuild": "npm --prefix prototipo/frontend run build -- --base /data-lens/piloto/ --outDir ../../dist/piloto && npm --prefix prototipo/frontend-v2 run build -- --base /data-lens/piloto-v2/ --outDir ../../dist/piloto-v2 && node scripts/pilot-routes.mjs && npm install --prefix prototipo/frontend-v4 --no-package-lock --no-audit --no-fund && npm --prefix prototipo/frontend-v4 run build:pages && node scripts/estado-arte-pdf.mjs",
+    "postbuild": "npm --prefix prototipo/frontend run build -- --base /data-lens/piloto/ --outDir ../../dist/piloto && npm --prefix prototipo/frontend-v2 run build -- --base /data-lens/piloto-v2/ --outDir ../../dist/piloto-v2 && node scripts/pilot-routes.mjs && npm install --prefix prototipo/frontend-v4 --no-package-lock --no-audit --no-fund && npm --prefix prototipo/frontend-v4 run build:pages && node scripts/estado-arte-pdf.mjs && node scripts/vertical-pdf.mjs && node scripts/validate-vertical.mjs",
     "check": "npm run sync && astro check",
     "test": "node --test scripts/*.test.mjs",
     "preview": "astro preview --host 127.0.0.1"
