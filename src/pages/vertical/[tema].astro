@@ -1,0 +1,24 @@
+---
+import VerticalLayout from '../../components/VerticalLayout.astro';
+import {topics} from '../../lib/vertical';
+import {measurements} from '../../lib/vertical-mediciones';
+export function getStaticPaths(){return topics.map(topic=>({params:{tema:topic.slug},props:{topic}}));}
+const {topic}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+const index=topics.findIndex(t=>t.slug===topic.slug);
+const previous=topics[index-1], next=topics[index+1];
+const pillars=[...new Set(measurements.map(m=>m.pillar))];
+const flows:Record<string,string[]>={'fundamentos':['Generar','Almacenar','Transformar','Consumir','Conservar / eliminar'],'arquitecturas':['Fuentes','Ingesta','Almacén','Procesamiento','Consumo'],'diagnostico':['Buenas prácticas','Criterios','Mediciones','Evidencia','Diagnóstico'],'data-lens':['Usuario autenticado','Servicio Data Lens','Consulta autorizada AWS','Diagnóstico'],'caso':['S3','Ingesta','Knowledge Base','Índice','Consulta']};
+const flow=flows[topic.slug];
+---
+<VerticalLayout title={topic.title} active={topic.slug}>
+<div class="breadcrumbs"><a href={base}>Inicio</a> / {topic.area}</div>
+<div class="eyebrow">{String(index+1).padStart(2,'0')} · {topic.area}</div><h1>{topic.title}</h1><p class="lead">{topic.lead}</p>
+{flow&&<div class="flow" aria-label="Flujo conceptual">{flow.map((label,i)=><><span>{label}</span>{i<flow.length-1&&<b aria-hidden="true">→</b>}</>)}</div>}
+{topic.figure&&<figure class="figure"><img src={base+topic.figure} alt={topic.figureAlt}/><figcaption>{topic.figureAlt}</figcaption></figure>}
+{topic.slug==='mediciones'?<>{pillars.map(pillar=><section><h2>{pillar}</h2><div class="tiles">{measurements.filter(m=>m.pillar===pillar).map(m=><article class="tile"><span class="pill">{m.id}</span><h3><a href={base+'vertical/medicion/'+m.id.toLowerCase()+'/'}>{m.title}</a></h3><p>{m.purpose}</p></article>)}</div></section>)}</>:<div class="tiles" style="margin-top:24px">{topic.cards.map(card=><article class="tile"><h3>{card.title}</h3><p>{card.body}</p>{card.example&&<div class="example"><strong>{topic.slug==='assessment'?'Pregunta tipo':'Ejemplo'}</strong><p>{card.example}</p></div>}</article>)}</div>}
+{topic.slug==='sistemas-de-datos'&&<section><h2>Comparación de cargas de trabajo</h2><div class="tiles">{[['OLTP','Operaciones breves y concurrentes','Registrar compras'],['OLAP','Agregaciones y consultas extensas','Analizar ventas'],['HTAP','Operaciones y análisis con aislamiento','Analizar ventas recientes']].map(([name,description,example])=><div class="tile"><h3>{name}</h3><p>{description}</p><div class="example">{example}</div></div>)}</div></section>}
+<div class="note"><strong>Idea clave</strong><p>{topic.takeaway}</p></div>
+<h2>Fuentes y lecturas</h2><ul class="sources">{topic.sources.map(([label,url])=><li><a href={url}>{label}</a></li>)}</ul>
+<nav class="pager" aria-label="Temas anterior y siguiente">{previous?<a href={base+'vertical/'+previous.slug+'/'}>← {previous.title}</a>:<a href={base}>← Inicio</a>}{next&&<a href={base+'vertical/'+next.slug+'/'}>{next.title} →</a>}</nav>
+</VerticalLayout>

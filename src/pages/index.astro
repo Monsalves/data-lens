@@ -1,4 +1,19 @@
 ---
-import PlanningPage from '../components/PlanningPage.astro';
+import VerticalLayout from '../components/VerticalLayout.astro';
+import {areas} from '../lib/vertical';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 ---
-<PlanningPage />
+<VerticalLayout title="Inicio">
+<section><div class="eyebrow">Conocimiento técnico y consultivo</div><h1>Comprender los datos.<br/>Evaluar con criterio.</h1><p class="lead">Explora tecnologías, gobernanza y evaluación de la capa de datos. Del concepto a la evidencia, con Data Lens como aplicación práctica.</p></section>
+<label for="buscar">Buscar un tema</label><input id="buscar" type="search" placeholder="Ej. soberanía, bases de datos, assessment…" />
+<div class="tiles" style="margin-top:22px">{areas.map((area,i)=><section class="tile area"><span class="eyebrow">{String(i+1).padStart(2,'0')} / {area.topics.length} temas</span><h2 style="margin:.35rem 0">{area.title}</h2><p>{area.description}</p><div class="links">{area.topics.map(topic=><a data-topic={topic.title+' '+topic.lead} href={base+'vertical/'+topic.slug+'/'}>{topic.title}</a>)}</div></section>)}</div>
+<p id="empty" hidden>No se encontraron temas. Prueba otro término.</p>
+<h2>Recorridos recomendados</h2><div class="tiles"><a class="tile" href={base+'vertical/bases-de-datos/'}>Seleccionar tecnologías de datos</a><a class="tile" href={base+'vertical/assessment/'}>Preparar un assessment</a><a class="tile" href={base+'vertical/mediciones/'}>Consultar las 18 mediciones</a></div>
+<p class="sources">Material anterior: <a href={base+'estado-del-arte/'}>estado del arte</a> · <a href={base+'planificacion/'}>planificación y entregables</a> · <a href={base+'piloto-v3/'}>prototipo histórico</a>.</p>
+</VerticalLayout>
+<style>.links{display:grid;gap:8px;margin-top:15px}.links a{font-size:.92rem;text-decoration:none;border-top:1px solid var(--line);padding-top:8px}.links a:hover{text-decoration:underline}label{display:block;font-weight:650;margin:22px 0 5px}</style>
+<script>
+const input=document.querySelector<HTMLInputElement>('#buscar');
+const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+input?.addEventListener('input',()=>{const q=norm(input.value.trim());let count=0;document.querySelectorAll<HTMLElement>('.area').forEach(area=>{let matches=0;area.querySelectorAll<HTMLAnchorElement>('[data-topic]').forEach(a=>{a.hidden=!norm(a.dataset.topic||'').includes(q);if(!a.hidden)matches++;});area.hidden=matches===0;count+=matches;});const empty=document.querySelector<HTMLElement>('#empty');if(empty)empty.hidden=count!==0;});
+</script>

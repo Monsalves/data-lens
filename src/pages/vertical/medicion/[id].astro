@@ -1,0 +1,15 @@
+---
+import VerticalLayout from '../../../components/VerticalLayout.astro';
+import {measurements} from '../../../lib/vertical-mediciones';
+export function getStaticPaths(){return measurements.map(m=>({params:{id:m.id.toLowerCase()},props:{m}}));}
+const {m}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+---
+<VerticalLayout title={m.title} active="mediciones">
+<div class="breadcrumbs"><a href={base}>Inicio</a> / <a href={base+'vertical/mediciones/'}>Catálogo de mediciones</a></div>
+<div class="eyebrow">{m.pillar} · {m.id}</div><h1>{m.title}</h1><p class="lead">{m.purpose}</p>
+<div class="tiles"><article class="tile"><h2>Qué evidencia se busca</h2><p>{m.evidence}</p></article><article class="tile"><h2>Cómo interpretar</h2><p>{m.interpretation}</p></article><article class="tile"><h2>Por qué importa</h2><p>{m.purpose} Esto orienta la identificación de brechas técnicas dentro del alcance evaluado.</p></article><article class="tile"><h2>Limitaciones</h2><p>{m.limit}</p></article></div>
+<div class="note"><strong>Alcance de la ficha</strong><p>Resumen editorial basado en E6 v1.1 y la investigación de guías. Consultar la evidencia, el motivo y la regla concreta del diagnóstico antes de concluir cumplimiento. No se publican umbrales no verificados.</p></div>
+<h2>Fuentes y trazabilidad</h2><ul class="sources"><li><a href="https://github.com/Monsalves/data-lens-prototipo/blob/main/assessment/e6_catalog.py">Catálogo E6: {m.id}</a></li><li><a href="https://github.com/Monsalves/data-lens/blob/main/investigacion/aws-knowledge-skills/README.md">Guías de investigación por medición</a></li></ul>
+<a href={base+'vertical/mediciones/'}>← Volver al catálogo</a>
+</VerticalLayout>
