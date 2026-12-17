@@ -73,6 +73,9 @@ jobs:
           if [ -d preview-src/dist/_astro ]; then
             cp -a preview-src/dist/_astro dist/preview/
           fi
+      - name: Generar edición PDF consolidada de la vista previa
+        if: github.event_name != 'pull_request' && hashFiles('preview-src/scripts/vertical-pdf.mjs') != ''
+        run: node preview-src/scripts/vertical-pdf.mjs --preview
       - name: Validar artefacto de la vertical y sus enlaces
         if: github.event_name != 'pull_request'
         run: node preview-src/scripts/validate-vertical.mjs --preview
