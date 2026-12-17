@@ -26,6 +26,7 @@ await p.locator('[data-pillar="2"]').click();
 assert.equal(await p.locator('.metric-group:not([hidden])').count(),1);
 await p.locator('#metric-search').fill('datos');
 assert.equal(await p.locator('a[data-metric]:visible').count(),1);
+await p.locator('a[data-metric]:visible').scrollIntoViewIfNeeded();
 const y=await p.evaluate(()=>window.scrollY);
 await p.locator('a[data-metric]:visible').click();
 await p.locator('#metric-drawer .metric-detail').waitFor();
