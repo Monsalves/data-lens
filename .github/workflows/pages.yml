@@ -73,6 +73,9 @@ jobs:
           if [ -d preview-src/dist/_astro ]; then
             cp -a preview-src/dist/_astro dist/preview/
           fi
+      - name: Validar artefacto de la vertical y sus enlaces
+        if: github.event_name != 'pull_request'
+        run: node preview-src/scripts/validate-vertical.mjs --preview
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
