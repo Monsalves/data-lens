@@ -46,8 +46,8 @@ await go('vertical/soberania/');assert.equal(await p.locator('#vertical-sidebar'
 await p.locator('#sidebar-toggle').click();await visible('#vertical-sidebar');
 await p.locator('#global-search-open').click();await p.locator('#global-query').fill('CAL-04');
 assert.equal(await p.locator('.global-results a:visible').count(),1);
-await p.screenshot({path:'ux-screenshots/busqueda.png'});await p.keyboard.press('Escape');
-await p.locator('button.zoom-button').first().click();await visible('#figure-viewer');await p.locator('#figure-size').click();assert.equal(await p.locator('#figure-size').getAttribute('aria-pressed'),'true');await p.keyboard.press('Escape');
+await p.screenshot({path:'ux-screenshots/busqueda.png'});await p.keyboard.press('Escape');await p.locator('#global-search').waitFor({state:'hidden'});
+await p.locator('button.zoom-button').first().click();await visible('#figure-viewer');await p.locator('#figure-size').click();assert.equal(await p.locator('#figure-size').getAttribute('aria-pressed'),'true');await p.keyboard.press('Escape');await p.locator('#figure-viewer').waitFor({state:'hidden'});
 await visible('#reading-index');await p.screenshot({path:'ux-screenshots/lectura.png'});
 await go('vertical/mediciones/');assert.equal(await p.locator('[data-pillar="2"]').getAttribute('aria-current'),'true');
 await go('vertical/mediciones/?medicion=cal-04');await p.locator('#metric-drawer .metric-detail').waitFor();assert.equal(await p.locator('#metric-drawer .metric-title').innerText(),'Cobertura e indexación');await p.locator('[data-drawer-close]').click();await p.locator('#metric-drawer').waitFor({state:'hidden'});
