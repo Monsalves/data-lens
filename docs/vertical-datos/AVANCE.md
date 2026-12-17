@@ -6,3 +6,7 @@
 - F7: pruebas de estructura incorporadas; ejecución y revisión de enlaces/visual pendientes.
 
 Pendientes editoriales: profundizar las fichas de motores y controles; cotejar reglas de estados y referencias precisas con la matriz definitiva; revisión del diagrama de despliegue con la implementación efectiva; ampliar diagramas si aportan comprensión. No se han publicado cambios en main.
+
+## Iteración F3 — Aprender
+
+Seis capítulos ampliados: fundamentos con ejemplos y ciclo de vida; siete fichas desplegables por modelo, motores y AWS; mecanismos internos y cargas; patrones de arquitectura; mapa de capacidades AWS con iconos oficiales; riesgos de datos para IA. Cinco SVG conceptuales nuevos. Referencias contrastadas con AWS Decision Guides, DMS, Bedrock/S3 Vectors y documentación de motores. Las fichas no son un catálogo exhaustivo de versiones o disponibilidad. Pendiente revisión visual y editorial, CI y fases F4–F6.
