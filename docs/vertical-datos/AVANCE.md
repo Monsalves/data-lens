@@ -14,3 +14,7 @@ Seis capítulos ampliados: fundamentos con ejemplos y ciclo de vida; siete ficha
 ## Iteración F4 — Evaluar
 
 Se ampliaron gobernanza, soberanía y assessment: dimensiones, roles, seis aspectos de calidad, cinco ámbitos y siete principios del Digital Sovereignty Lens (edición consultada 15-09-2026), mecanismos de AWS, inferencia regional/geográfica/global y ejemplo hipotético RAG; nueve categorías consultivas con 27 preguntas tipo, evidencias e interpretación. Tres figuras conceptuales adicionales. Las categorías son una propuesta editorial y no una rúbrica certificada; las restricciones legales se deben confirmar con el cliente. CI y revisión visual pendientes. Próxima fase F5: Aplicar.
+
+## Iteración F5 — Aplicar
+
+Se ampliaron los seis capítulos y las 18 fichas. Contraste con catálogo base, actualización 1.1, trazabilidad, e6_catalog.py, e6_model.py, e6_documents.py, e6_quality.py, model.ts y sovereigntyModel.ts. Se corrige la explicación histórica de estados: E6 informa disponibilidad de evidencia, no conformidad binaria. Las fichas contienen alcance, método, indicadores, buena práctica, ejemplo hipotético, acción y fuentes. Los criterios completos y excepciones siguen en el código y catálogo; no se atribuyen umbrales de negocio universales. Tres figuras SVG adicionales y pruebas de cobertura de fichas. Validación CI/visual pendiente. F6 sigue pendiente.

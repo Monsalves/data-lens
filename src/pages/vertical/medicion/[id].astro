@@ -1,15 +1,23 @@
 ---
 import VerticalLayout from '../../../components/VerticalLayout.astro';
 import {measurements} from '../../../lib/vertical-mediciones';
+import {details,projectSources} from '../../../lib/vertical-aplicar';
 export function getStaticPaths(){return measurements.map(m=>({params:{id:m.id.toLowerCase()},props:{m}}));}
 const {m}=Astro.props;
+const detail=details[m.id];
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
+const related=measurements.filter(x=>x.pillar===m.pillar&&x.id!==m.id);
 ---
 <VerticalLayout title={m.title} active="mediciones">
 <div class="breadcrumbs"><a href={base}>Inicio</a> / <a href={base+'vertical/mediciones/'}>Catálogo de mediciones</a></div>
-<div class="eyebrow">{m.pillar} · {m.id}</div><h1>{m.title}</h1><p class="lead">{m.purpose}</p>
-<div class="tiles"><article class="tile"><h2>Qué evidencia se busca</h2><p>{m.evidence}</p></article><article class="tile"><h2>Cómo interpretar</h2><p>{m.interpretation}</p></article><article class="tile"><h2>Por qué importa</h2><p>{m.purpose} Esto orienta la identificación de brechas técnicas dentro del alcance evaluado.</p></article><article class="tile"><h2>Limitaciones</h2><p>{m.limit}</p></article></div>
-<div class="note"><strong>Alcance de la ficha</strong><p>Resumen editorial basado en E6 v1.1 y la investigación de guías. Consultar la evidencia, el motivo y la regla concreta del diagnóstico antes de concluir cumplimiento. No se publican umbrales no verificados.</p></div>
-<h2>Fuentes y trazabilidad</h2><ul class="sources"><li><a href="https://github.com/Monsalves/data-lens-prototipo/blob/main/assessment/e6_catalog.py">Catálogo E6: {m.id}</a></li><li><a href="https://github.com/Monsalves/data-lens/blob/main/investigacion/aws-knowledge-skills/README.md">Guías de investigación por medición</a></li></ul>
+<div class="eyebrow">{m.pillar} · {m.id} · E6 v1.1</div><h1>{m.title}</h1><p class="lead">{m.purpose}</p>
+<div class="note"><strong>Buena práctica de referencia</strong><p>{detail.practice}</p></div>
+<nav class="jump" aria-label="Secciones"><a href="#alcance">Alcance</a><a href="#indicadores">Indicadores</a><a href="#ejemplo">Ejemplo</a><a href="#fuentes">Fuentes</a></nav>
+<section id="alcance"><h2>Qué se observa y cómo</h2><div class="tiles"><article class="tile"><h3>Alcance</h3><p>{detail.scope}</p></article><article class="tile"><h3>Evidencia</h3><p>{m.evidence}</p></article></div><p class="method">{detail.method}</p></section>
+<section id="indicadores"><h2>Indicadores y resultados</h2><div class="indicators">{detail.indicators.map((indicator,i)=><div><span>{String(i+1).padStart(2,'0')}</span><p>{indicator}</p></div>)}</div><h3>Cómo interpretar</h3><p>{m.interpretation}</p><p>Cuando un porcentaje requiere denominador, revisar el universo y la cobertura; no interpretar un dato desconocido como cero.</p></section>
+<section id="ejemplo"><h2>Ejemplo ilustrativo</h2><article class="tile example-card"><p>{detail.example}</p><h3>Posible acción consultiva</h3><p>{detail.action}</p></article><h2>Qué no demuestra</h2><p>{m.limit}</p><div class="note"><strong>Medir no equivale a cumplir.</strong><p>El estado E6 describe disponibilidad de evidencia. No existe un umbral universal de cumplimiento para cada indicador. El análisis de riesgo requiere contexto y buena práctica. <a href={base+'vertical/diagnostico/'}>Ver estados y alcance del diagnóstico.</a></p></div></section>
+<section id="fuentes"><h2>Fuentes y trazabilidad</h2><ul class="sources"><li><a href={detail.source}>Documentación oficial de AWS relacionada con la buena práctica</a></li><li><a href={projectSources.catalog}>Catálogo de decisiones de diseño</a></li><li><a href={projectSources.update}>Actualización E6 v1.1</a></li><li><a href={projectSources.trace}>Trazabilidad de la revisión</a></li><li><a href={projectSources.code+detail.module}>Colector de evidencia en el prototipo</a></li></ul></section>
+{related.length>0&&<section><h2>Otras mediciones del pilar</h2><div class="tiles">{related.map(x=><a class="tile" href={base+'vertical/medicion/'+x.id.toLowerCase()+'/'}><span class="pill">{x.id}</span><p>{x.title}</p></a>)}</div></section>}
 <a href={base+'vertical/mediciones/'}>← Volver al catálogo</a>
 </VerticalLayout>
+<style>section{margin:25px 0;scroll-margin-top:15px}.jump{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;border-bottom:1px solid var(--line);padding:10px 0}.method{margin-top:14px;max-width:78ch}.indicators{display:grid;gap:7px;margin:12px 0 20px}.indicators div{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}.indicators span{font-weight:700;color:var(--accent);font-size:.85rem}.indicators p{margin:0}.example-card{border-left:3px solid #397b9d}.example-card h3{margin-top:16px}</style>

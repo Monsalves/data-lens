@@ -2,14 +2,13 @@
 import VerticalLayout from '../../components/VerticalLayout.astro';
 import VerticalLearn from '../../components/VerticalLearn.astro';
 import VerticalEvaluate from '../../components/VerticalEvaluate.astro';
+import VerticalApply from '../../components/VerticalApply.astro';
 import {topics} from '../../lib/vertical';
-import {measurements} from '../../lib/vertical-mediciones';
 export function getStaticPaths(){return topics.map(topic=>({params:{tema:topic.slug},props:{topic}}));}
 const {topic}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'')+'/';
 const index=topics.findIndex(t=>t.slug===topic.slug);
 const previous=topics[index-1], next=topics[index+1];
-const pillars=[...new Set(measurements.map(m=>m.pillar))];
 const flows:Record<string,string[]>={'fundamentos':['Generar','Almacenar','Transformar','Consumir','Conservar / eliminar'],'arquitecturas':['Fuentes','Ingesta','Almacén','Procesamiento','Consumo'],'diagnostico':['Buenas prácticas','Criterios','Mediciones','Evidencia','Diagnóstico'],'data-lens':['Usuario autenticado','Servicio Data Lens','Consulta autorizada AWS','Diagnóstico'],'caso':['S3','Ingesta','Knowledge Base','Índice','Consulta']};
 const flow=flows[topic.slug];
 ---
@@ -18,7 +17,7 @@ const flow=flows[topic.slug];
 <div class="eyebrow">{String(index+1).padStart(2,'0')} · {topic.area}</div><h1>{topic.title}</h1><p class="lead">{topic.lead}</p>
 {flow&&<div class="flow" aria-label="Flujo conceptual">{flow.map((label,i)=><><span>{label}</span>{i<flow.length-1&&<b aria-hidden="true">→</b>}</>)}</div>}
 {topic.figure&&<figure class="figure"><img src={base+topic.figure} alt={topic.figureAlt}/><figcaption>{topic.figureAlt}</figcaption></figure>}
-{topic.areaSlug==='aprender'?<VerticalLearn slug={topic.slug}/>:topic.areaSlug==='evaluar'?<VerticalEvaluate slug={topic.slug}/>:topic.slug==='mediciones'?<>{pillars.map(pillar=><section><h2>{pillar}</h2><div class="tiles">{measurements.filter(m=>m.pillar===pillar).map(m=><article class="tile"><span class="pill">{m.id}</span><h3><a href={base+'vertical/medicion/'+m.id.toLowerCase()+'/'}>{m.title}</a></h3><p>{m.purpose}</p></article>)}</div></section>)}</>:<div class="tiles" style="margin-top:24px">{topic.cards.map(card=><article class="tile"><h3>{card.title}</h3><p>{card.body}</p>{card.example&&<div class="example"><strong>{topic.slug==='assessment'?'Pregunta tipo':'Ejemplo'}</strong><p>{card.example}</p></div>}</article>)}</div>}
+{topic.areaSlug==='aprender'?<VerticalLearn slug={topic.slug}/>:topic.areaSlug==='evaluar'?<VerticalEvaluate slug={topic.slug}/>:topic.areaSlug==='aplicar'?<VerticalApply slug={topic.slug}/>:<div class="tiles" style="margin-top:24px">{topic.cards.map(card=><article class="tile"><h3>{card.title}</h3><p>{card.body}</p>{card.example&&<div class="example"><strong>{topic.slug==='assessment'?'Pregunta tipo':'Ejemplo'}</strong><p>{card.example}</p></div>}</article>)}</div>}
 {topic.slug==='sistemas-de-datos'&&<section><h2>Comparación de cargas de trabajo</h2><div class="table-scroll"><table><thead><tr><th>Aspecto</th><th>OLTP</th><th>OLAP</th><th>HTAP</th></tr></thead><tbody><tr><th>Operaciones</th><td>Breves y concurrentes</td><td>Agregaciones extensas</td><td>Mixtas</td></tr><tr><th>Prioridad</th><td>Latencia e integridad</td><td>Rendimiento analítico</td><td>Aislamiento y equilibrio</td></tr><tr><th>Ejemplo</th><td>PostgreSQL</td><td>Redshift</td><td>TiDB</td></tr><tr><th>Uso</th><td>Registrar compras</td><td>Analizar ventas</td><td>Analizar ventas recientes</td></tr></tbody></table></div></section>}
 {topic.slug==='herramientas'&&<section><h2>¿Dónde encaja cada herramienta?</h2><div class="table-scroll"><table><thead><tr><th>Herramienta</th><th>Objetivo</th><th>Resultado habitual</th></tr></thead><tbody>{[['AWS Transform','Migración y modernización','Plan y acciones de transformación'],['Well-Architected Tool','Revisión de cargas','Riesgos y mejoras de arquitectura'],['DataZone / OpenMetadata','Descubrimiento y gobernanza','Catálogo, metadatos y acceso según herramienta'],['Data Lens','Evaluación de controles de datos RAG','Mediciones, evidencias y recomendaciones']].map(row=><tr>{row.map(cell=><td>{cell}</td>)}</tr>)}</tbody></table></div></section>}
 <div class="note"><strong>Idea clave</strong><p>{topic.takeaway}</p></div>
