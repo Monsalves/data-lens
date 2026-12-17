@@ -26,3 +26,7 @@ Se desarrollaron los tres capítulos: comparación por propósito de seis herram
 ## Iteración F7 — Validación y cierre de contenido
 
 Se agrega comprobación del artefacto generado para las 37 páginas (portada, 18 temas, 18 fichas), existencia de recursos internos, anclas, un h1 por página y atributos alt de imágenes, tanto en build normal como en vista previa combinada. Se revisan las referencias del Digital Sovereignty Lens y OpenMetadata; se corrige la URL de registros de KB y terminología residual de estados. F3–F5 pasaron sus pipelines. El resultado de F6/F7 debe verificarse en Actions; la revisión visual con el usuario, la comprobación manual de interacciones y la auditoría exhaustiva de todos los enlaces externos quedan pendientes antes de un merge definitivo. El contenido de las cuatro áreas está desarrollado; futuras ampliaciones no requieren rehacer el portal.
+
+## Refinamiento UX — UX-01 a UX-05
+
+Plan detallado en PLAN-UX.md. Implementados sidebar persistente, menú móvil, panel lateral de mediciones reutilizando páginas existentes, filtro por pilar y búsqueda persistente, enlace directo, navegación anterior/siguiente, buscador global, índice de lectura y ampliación de figuras. Nueva hoja de estilos común, transiciones nativas progresivas y movimiento reducido. Se mantienen los datos y textos fuente. Se añade prueba de navegador en Chrome con capturas de escritorio y móvil, además de pruebas de compilación y enlaces existentes. Pendiente confirmar CI y revisión visual con el usuario; sin merge de contenido a main.
