@@ -33,6 +33,45 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run build
+      # La vista previa es un commit explícitamente seleccionado en main.
+      # Las PR normales validan código pero nunca publican.
+      - name: Seleccionar revisión de vista previa
+        if: github.event_name != 'pull_request'
+        id: preview_ref
+        shell: bash
+        run: |
+          ref="$(tr -d '[:space:]' < .github/vertical-preview-ref.txt)"
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]]
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: Descargar revisión de vista previa
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.preview_ref.outputs.ref }}
+          path: preview-src
+          persist-credentials: false
+      - name: Compilar vista previa aislada
+        if: github.event_name != 'pull_request'
+        working-directory: preview-src
+        env:
+          DATA_LENS_BASE: /data-lens/preview
+        run: |
+          npm ci
+          npm run prebuild
+          npx --no-install astro build
+      - name: Incorporar vista previa sin sustituir el portal actual
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          test -f preview-src/dist/index.html
+          test -f preview-src/dist/vertical/mediciones/index.html
+          mkdir -p dist/preview/estado-del-arte
+          cp preview-src/dist/index.html dist/preview/index.html
+          cp -a preview-src/dist/vertical dist/preview/
+          cp -a preview-src/dist/estado-del-arte/figuras dist/preview/estado-del-arte/
+          if [ -d preview-src/dist/_astro ]; then
+            cp -a preview-src/dist/_astro dist/preview/
+          fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
