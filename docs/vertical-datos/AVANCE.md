@@ -22,3 +22,7 @@ Se ampliaron los seis capítulos y las 18 fichas. Contraste con catálogo base, 
 ## Iteración F6 — Investigar
 
 Se desarrollaron los tres capítulos: comparación por propósito de seis herramientas, estudio explicativo de TiDB con figuras originales y vínculo al estudio completo, tres líneas tecnológicas adicionales y biblioteca con glosario buscable. AWS Transform, Well-Architected, DataZone, Security Hub CSPM y TiDB se contrastaron con documentación oficial. La comparación es funcional y documental, no un benchmark. F5 pasó CI y despliegue. F6 pendiente de validación técnica.
+
+## Iteración F7 — Validación y cierre de contenido
+
+Se agrega comprobación del artefacto generado para las 37 páginas (portada, 18 temas, 18 fichas), existencia de recursos internos, anclas, un h1 por página y atributos alt de imágenes, tanto en build normal como en vista previa combinada. Se revisan las referencias del Digital Sovereignty Lens y OpenMetadata; se corrige la URL de registros de KB y terminología residual de estados. F3–F5 pasaron sus pipelines. El resultado de F6/F7 debe verificarse en Actions; la revisión visual con el usuario, la comprobación manual de interacciones y la auditoría exhaustiva de todos los enlaces externos quedan pendientes antes de un merge definitivo. El contenido de las cuatro áreas está desarrollado; futuras ampliaciones no requieren rehacer el portal.

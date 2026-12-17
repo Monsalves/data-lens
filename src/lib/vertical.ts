@@ -108,7 +108,7 @@ c("Dependencias","Considerar relaciones entre fuente, base de conocimiento, índ
 c("Contraste","Comparar la evidencia con jurisdicciones autorizadas cuando se conocen."),
 c("Límites","No certifica acceso de operadores, portabilidad, jurisdicción legal ni continuidad. Revisar también réplicas y rutas no observadas.")],"Un mapa muestra evidencia geográfica disponible; no demuestra soberanía integral.",[["AWS Digital Sovereignty Lens",sov+"digital-sovereignty-lens.html"],["Catálogo E6",proto+"assessment/e6_catalog.py"]]),
 t("recomendaciones","Recomendaciones y resultados","La evidencia técnica y las buenas prácticas permiten proponer acciones relacionadas con hallazgos específicos. Una recomendación no es una remediación ejecutada.",[
-c("Leer resultados","Revisar estado, motivo, recurso y evidencia antes de concluir. Diferenciar No medido de No cumple."),
+c("Leer resultados","Revisar estado, motivo, recurso y evidencia antes de concluir. Diferenciar evidencia no medida de un hallazgo desfavorable."),
 c("Fundamentar","La recomendación debe explicar la brecha y vincularse con una buena práctica pertinente."),
 c("Priorizar","Considerar impacto en negocio, exposición, urgencia y dependencias. La prioridad no reemplaza criterio del cliente."),
 c("Uso de IA","El modelo interpreta evidencia y contexto documental para redactar propuestas. No redefine el resultado determinista ni garantiza exactitud."),
