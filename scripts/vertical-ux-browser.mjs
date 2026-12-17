@@ -21,6 +21,7 @@ const p=await desktop.newPage();const errors=[];p.on('pageerror',e=>errors.push(
 const go=slug=>p.goto(origin+base+slug,{waitUntil:'load'});
 const visible=async selector=>assert.ok(await p.locator(selector).isVisible(),selector+' visible');
 await go('vertical/mediciones/');await visible('#metric-search');
+const pdf=await p.request.get(origin+base+'descargas/Vertical_de_Datos.pdf');assert.equal(pdf.status(),200);assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
 await p.screenshot({path:'ux-screenshots/catalogo.png'});
 await p.locator('[data-pillar="2"]').click();
 assert.equal(await p.locator('.metric-group:not([hidden])').count(),1);
