@@ -18,3 +18,7 @@ Se ampliaron gobernanza, soberanía y assessment: dimensiones, roles, seis aspec
 ## Iteración F5 — Aplicar
 
 Se ampliaron los seis capítulos y las 18 fichas. Contraste con catálogo base, actualización 1.1, trazabilidad, e6_catalog.py, e6_model.py, e6_documents.py, e6_quality.py, model.ts y sovereigntyModel.ts. Se corrige la explicación histórica de estados: E6 informa disponibilidad de evidencia, no conformidad binaria. Las fichas contienen alcance, método, indicadores, buena práctica, ejemplo hipotético, acción y fuentes. Los criterios completos y excepciones siguen en el código y catálogo; no se atribuyen umbrales de negocio universales. Tres figuras SVG adicionales y pruebas de cobertura de fichas. Validación CI/visual pendiente. F6 sigue pendiente.
+
+## Iteración F6 — Investigar
+
+Se desarrollaron los tres capítulos: comparación por propósito de seis herramientas, estudio explicativo de TiDB con figuras originales y vínculo al estudio completo, tres líneas tecnológicas adicionales y biblioteca con glosario buscable. AWS Transform, Well-Architected, DataZone, Security Hub CSPM y TiDB se contrastaron con documentación oficial. La comparación es funcional y documental, no un benchmark. F5 pasó CI y despliegue. F6 pendiente de validación técnica.
