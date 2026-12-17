@@ -10,3 +10,7 @@ Pendientes editoriales: profundizar las fichas de motores y controles; cotejar r
 ## Iteración F3 — Aprender
 
 Seis capítulos ampliados: fundamentos con ejemplos y ciclo de vida; siete fichas desplegables por modelo, motores y AWS; mecanismos internos y cargas; patrones de arquitectura; mapa de capacidades AWS con iconos oficiales; riesgos de datos para IA. Cinco SVG conceptuales nuevos. Referencias contrastadas con AWS Decision Guides, DMS, Bedrock/S3 Vectors y documentación de motores. Las fichas no son un catálogo exhaustivo de versiones o disponibilidad. Pendiente revisión visual y editorial, CI y fases F4–F6.
+
+## Iteración F4 — Evaluar
+
+Se ampliaron gobernanza, soberanía y assessment: dimensiones, roles, seis aspectos de calidad, cinco ámbitos y siete principios del Digital Sovereignty Lens (edición consultada 15-09-2026), mecanismos de AWS, inferencia regional/geográfica/global y ejemplo hipotético RAG; nueve categorías consultivas con 27 preguntas tipo, evidencias e interpretación. Tres figuras conceptuales adicionales. Las categorías son una propuesta editorial y no una rúbrica certificada; las restricciones legales se deben confirmar con el cliente. CI y revisión visual pendientes. Próxima fase F5: Aplicar.
